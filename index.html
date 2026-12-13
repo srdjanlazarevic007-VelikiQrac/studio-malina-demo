@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Malina — Zakazivanje</title>
+<meta name="claude:search" content="Stranica za online zakazivanje termina u salonu: mušterija bira uslugu, osobu, dan i slobodno vreme i ostavlja svoje podatke. Uz nju ide panel za vlasnika sa prijavom, dnevnim kalendarom, listom termina, uslugama, osobljem i radnim vremenom. Booking sistem, kalendar rezervacija za frizerski, kozmetički ili salon za nokte.">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:wght@400;500;600&display=swap");
+
+:root {
+  --malina: #b5174f;
+  --malina-tamna: #8c1040;
+  --malina-svetla: #fbe8ef;
+  --krem: #fbf7f4;
+  --belo: #ffffff;
+  --ink: #2b1b22;
+  --muted: #7d6a72;
+  --linija: #ecdfe3;
+  --zelena: #2f7d5b;
+  --zelena-svetla: #e4f3ec;
+  --zuta: #a86a00;
+  --zuta-svetla: #fdf1dc;
+  --siva-svetla: #f2eef0;
+  --radius: 14px;
+  --senka: 0 1px 2px rgba(43, 27, 34, .05), 0 8px 24px rgba(43, 27, 34, .06);
+  --font-naslov: "Fraunces", Georgia, serif;
+  --font: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font); color: var(--ink); background: var(--krem); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-naslov); font-weight: 600; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--malina); }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+
+/* ---------- dugmad i polja ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 1px solid transparent; border-radius: 999px; padding: .7rem 1.3rem; font-weight: 600; cursor: pointer; background: var(--malina); color: #fff; text-decoration: none; transition: background .15s, transform .05s; }
+.btn:hover { background: var(--malina-tamna); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.sekundarno { background: var(--belo); color: var(--ink); border-color: var(--linija); }
+.btn.sekundarno:hover { background: var(--siva-svetla); }
+.btn.tekst { background: none; color: var(--muted); padding: .4rem .6rem; }
+.btn.tekst:hover { color: var(--ink); background: var(--siva-svetla); }
+.btn.opasno { background: var(--belo); color: #b42318; border-color: #f3c7c3; }
+.btn.opasno:hover { background: #fdecea; }
+.btn.malo { padding: .4rem .85rem; font-size: .875rem; }
+
+.polje { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1rem; }
+.polje label { font-size: .875rem; font-weight: 600; }
+.polje label .opc { font-weight: 400; color: var(--muted); }
+.polje input, .polje select, .polje textarea { width: 100%; padding: .7rem .85rem; border: 1px solid var(--linija); border-radius: 10px; background: var(--belo); outline: none; transition: border-color .15s, box-shadow .15s; }
+.polje input:focus, .polje select:focus, .polje textarea:focus { border-color: var(--malina); box-shadow: 0 0 0 3px var(--malina-svetla); }
+.polje .greska { color: #b42318; font-size: .8rem; }
+.red-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+@media (max-width: 560px) { .red-2 { grid-template-columns: 1fr; } }
+
+.znacka { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.znacka.zakazan { background: var(--malina-svetla); color: var(--malina-tamna); }
+.znacka.zavrsen { background: var(--zelena-svetla); color: var(--zelena); }
+.znacka.nije_dosao { background: var(--zuta-svetla); color: var(--zuta); }
+.znacka.otkazan { background: var(--siva-svetla); color: var(--muted); text-decoration: line-through; }
+
+/* ---------- STRANICA ZA MUŠTERIJE ---------- */
+.hero { background: var(--malina); color: #fff; padding: 2.5rem 1.25rem 5rem; position: relative; overflow: hidden; }
+.hero::after { content: ""; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.16), transparent 70%); }
+.hero-sadrzaj { max-width: 1040px; margin: 0 auto; position: relative; z-index: 1; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { margin: .4rem 0 0; opacity: .9; font-size: 1.05rem; }
+.hero-info { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1.25rem; font-size: .9rem; opacity: .92; }
+.hero-info span { display: inline-flex; align-items: center; gap: .4rem; }
+.hero-info a { color: #fff; }
+
+.okvir { max-width: 1040px; margin: -3.5rem auto 3rem; padding: 0 1.25rem; display: grid; grid-template-columns: 1fr 300px; gap: 1.25rem; align-items: start; position: relative; z-index: 2; }
+@media (max-width: 860px) { .okvir { grid-template-columns: 1fr; } }
+.kartica { background: var(--belo); border-radius: var(--radius); box-shadow: var(--senka); padding: 1.5rem; }
+@media (max-width: 560px) { .kartica { padding: 1.15rem; } }
+
+.koraci { display: flex; gap: .4rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.korak-oznaka { display: flex; align-items: center; gap: .45rem; font-size: .85rem; color: var(--muted); padding-right: .5rem; }
+.korak-oznaka .br { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--linija); font-weight: 600; font-size: .8rem; background: var(--belo); }
+.korak-oznaka.aktivan { color: var(--ink); font-weight: 600; }
+.korak-oznaka.aktivan .br { border-color: var(--malina); background: var(--malina); color: #fff; }
+.korak-oznaka.gotov .br { border-color: var(--malina); color: var(--malina); }
+.korak-oznaka + .korak-oznaka::before { content: ""; width: 18px; height: 1.5px; background: var(--linija); margin-right: .1rem; }
+
+.naslov-koraka { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.naslov-koraka h2 { font-size: 1.45rem; }
+.kategorija { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 1.25rem 0 .6rem; }
+.kategorija:first-of-type { margin-top: 0; }
+
+.lista-izbora { display: grid; gap: .6rem; }
+.izbor { display: flex; align-items: center; gap: 1rem; width: 100%; text-align: left; padding: 1rem 1.1rem; border: 1.5px solid var(--linija); border-radius: 12px; background: var(--belo); cursor: pointer; transition: border-color .15s, background .15s; }
+.izbor:hover { border-color: #dcbcc8; background: #fffafc; }
+.izbor.izabran { border-color: var(--malina); background: var(--malina-svetla); }
+.izbor .glavno { flex: 1; min-width: 0; }
+.izbor .ime { font-weight: 600; }
+.izbor .opis { font-size: .85rem; color: var(--muted); }
+.izbor .cena { font-weight: 600; white-space: nowrap; text-align: right; }
+.izbor .cena small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--malina-svetla); color: var(--malina-tamna); display: grid; place-items: center; font-weight: 600; flex-shrink: 0; }
+.avatar.svi { background: var(--siva-svetla); color: var(--muted); }
+
+.dani { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .5rem; margin-bottom: 1.1rem; scroll-snap-type: x mandatory; }
+.dan { flex: 0 0 64px; scroll-snap-align: start; border: 1.5px solid var(--linija); border-radius: 12px; padding: .55rem .3rem; text-align: center; background: var(--belo); cursor: pointer; }
+.dan .d1 { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.dan .d2 { font-size: 1.25rem; font-weight: 600; font-family: var(--font-naslov); }
+.dan .d3 { font-size: .7rem; color: var(--muted); }
+.dan:hover:not(:disabled) { border-color: #dcbcc8; }
+.dan.izabran { border-color: var(--malina); background: var(--malina); color: #fff; }
+.dan.izabran .d1, .dan.izabran .d3 { color: rgba(255,255,255,.85); }
+.dan:disabled { opacity: .4; cursor: not-allowed; background: var(--siva-svetla); }
+
+.deo-dana { font-size: .8rem; font-weight: 600; color: var(--muted); margin: .9rem 0 .5rem; }
+.slotovi { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: .5rem; }
+.slot { padding: .65rem .3rem; border: 1.5px solid var(--linija); border-radius: 10px; background: var(--belo); cursor: pointer; font-weight: 600; }
+.slot:hover { border-color: var(--malina); color: var(--malina); }
+.slot.izabran { background: var(--malina); border-color: var(--malina); color: #fff; }
+.prazno { padding: 2rem 1rem; text-align: center; color: var(--muted); background: var(--krem); border-radius: 12px; }
+
+.rezime h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+.rezime-red { display: flex; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--linija); font-size: .925rem; }
+.rezime-red:first-of-type { border-top: 0; padding-top: 0; }
+.rezime-red .ikona { width: 20px; color: var(--malina); flex-shrink: 0; }
+.rezime-red .vr { font-weight: 600; }
+.rezime-red .lb { color: var(--muted); font-size: .8rem; }
+.rezime-ukupno { display: flex; justify-content: space-between; border-top: 1px dashed var(--linija); margin-top: .5rem; padding-top: .9rem; font-weight: 600; }
+.rezime-prazno { color: var(--muted); font-size: .9rem; }
+@media (max-width: 860px) { .rezime { order: -1; } .rezime.zatvoren { display: none; } }
+
+.akcije-dno { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--linija); }
+
+.potvrda { text-align: center; padding: 1rem 0; }
+.potvrda .kvacica { width: 64px; height: 64px; margin: 0 auto 1rem; border-radius: 50%; background: var(--zelena-svetla); color: var(--zelena); display: grid; place-items: center; }
+.potvrda h2 { font-size: 1.7rem; margin-bottom: .4rem; }
+.potvrda .detalji { text-align: left; max-width: 420px; margin: 1.5rem auto; background: var(--krem); border-radius: 12px; padding: 1rem 1.25rem; }
+.potvrda .detalji div { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; font-size: .925rem; }
+.potvrda .detalji div span:first-child { color: var(--muted); }
+.potvrda .kod { font-family: ui-monospace, Menlo, monospace; letter-spacing: .15em; font-weight: 700; color: var(--malina); }
+.potvrda .dugmad { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+
+.podnozje { text-align: center; padding: 0 1rem 2.5rem; font-size: .85rem; color: var(--muted); }
+.podnozje a { color: var(--muted); }
+
+/* ---------- PANEL ZA VLASNIKA ---------- */
+.login-strana { min-height: 100vh; display: grid; place-items: center; padding: 1.25rem; background: linear-gradient(160deg, var(--malina) 0%, var(--malina-tamna) 100%); }
+.login-kartica { width: 100%; max-width: 380px; background: var(--belo); border-radius: 18px; padding: 2rem; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.login-kartica h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+.login-kartica .btn { width: 100%; margin-top: .5rem; }
+.demo-napomena { margin-top: 1.25rem; font-size: .8rem; background: var(--krem); border-radius: 10px; padding: .7rem .85rem; color: var(--muted); }
+
+.admin { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.meni { background: var(--belo); border-right: 1px solid var(--linija); padding: 1.25rem .9rem; display: flex; flex-direction: column; gap: .2rem; position: sticky; top: 0; height: 100vh; }
+.meni .logo { font-family: var(--font-naslov); font-size: 1.25rem; font-weight: 600; padding: .2rem .6rem 1.1rem; color: var(--malina); }
+.meni .logo small { display: block; font-family: var(--font); font-size: .75rem; color: var(--muted); font-weight: 500; }
+.meni button.stavka { display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left; border: 0; background: none; padding: .6rem .7rem; border-radius: 10px; cursor: pointer; font-weight: 500; color: var(--muted); }
+.meni button.stavka:hover { background: var(--siva-svetla); color: var(--ink); }
+.meni button.stavka.aktivna { background: var(--malina-svetla); color: var(--malina-tamna); font-weight: 600; }
+.meni .dno { margin-top: auto; display: flex; flex-direction: column; gap: .2rem; border-top: 1px solid var(--linija); padding-top: .8rem; }
+.meni .dno a, .meni .dno button { display: flex; align-items: center; gap: .7rem; font-size: .875rem; color: var(--muted); text-decoration: none; padding: .5rem .7rem; border-radius: 10px; border: 0; background: none; cursor: pointer; text-align: left; }
+.meni .dno a:hover, .meni .dno button:hover { background: var(--siva-svetla); color: var(--ink); }
+.meni svg, .hero-info svg, .rezime-red svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.sadrzaj { padding: 2rem 2.25rem 3rem; min-width: 0; }
+.zaglavlje { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.zaglavlje h1 { font-size: 1.85rem; }
+.zaglavlje p { margin: .2rem 0 0; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .admin { grid-template-columns: 1fr; }
+  .meni { position: sticky; top: 0; z-index: 20; height: auto; flex-direction: row; align-items: center; overflow-x: auto; padding: .6rem; border-right: 0; border-bottom: 1px solid var(--linija); }
+  .meni .logo { display: none; }
+  .meni button.stavka { width: auto; white-space: nowrap; }
+  .meni .dno { margin: 0; flex-direction: row; border: 0; padding: 0; }
+  .meni .dno .tekst-link { display: none; }
+  .sadrzaj { padding: 1.25rem 1rem 2.5rem; }
+}
+
+.statistike { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+@media (max-width: 1100px) { .statistike { grid-template-columns: repeat(2, 1fr); } }
+.stat { background: var(--belo); border-radius: var(--radius); padding: 1.1rem 1.25rem; box-shadow: var(--senka); }
+.stat .lb { font-size: .8rem; color: var(--muted); font-weight: 500; }
+.stat .vr { font-family: var(--font-naslov); font-size: 1.9rem; font-weight: 600; margin-top: .15rem; }
+.stat .pod { font-size: .8rem; color: var(--muted); }
+
+.dve-kolone { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.25rem; }
+@media (max-width: 1100px) { .dve-kolone { grid-template-columns: 1fr; } }
+.kartica h2 { font-size: 1.15rem; margin-bottom: 1rem; }
+
+.termin-red { display: flex; align-items: center; gap: 1rem; padding: .8rem .2rem; border-top: 1px solid var(--linija); cursor: pointer; border-radius: 8px; }
+.termin-red:first-of-type { border-top: 0; }
+.termin-red:hover { background: var(--krem); }
+.termin-red .vreme { font-weight: 700; min-width: 54px; font-variant-numeric: tabular-nums; }
+.termin-red .vreme small { display: block; font-weight: 400; font-size: .75rem; color: var(--muted); }
+.termin-red .info { flex: 1; min-width: 0; }
+.termin-red .info .ime { font-weight: 600; }
+.termin-red .info .det { font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.alati { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+.alati input, .alati select { padding: .55rem .8rem; border: 1px solid var(--linija); border-radius: 10px; background: var(--belo); }
+.alati input[type="search"] { min-width: 220px; flex: 1; }
+
+.tabela-omot { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: .6rem .75rem; border-bottom: 1px solid var(--linija); white-space: nowrap; }
+td { padding: .75rem; border-bottom: 1px solid var(--linija); vertical-align: middle; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--krem); }
+td .sitno { font-size: .8rem; color: var(--muted); }
+
+/* kalendar - dnevni prikaz */
+.kal-alati { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.kal-alati .datum-naslov { font-family: var(--font-naslov); font-size: 1.2rem; font-weight: 600; margin: 0 .5rem; }
+.kal-alati .datum-naslov::first-letter { text-transform: uppercase; }
+.kal-alati input[type="date"] { padding: .45rem .7rem; border: 1px solid var(--linija); border-radius: 10px; background: var(--belo); }
+.kalendar { display: grid; background: var(--belo); border-radius: var(--radius); box-shadow: var(--senka); overflow: auto; }
+.kal-zaglavlje { position: sticky; top: 0; z-index: 3; background: var(--belo); border-bottom: 1px solid var(--linija); padding: .7rem .6rem; font-weight: 600; font-size: .9rem; display: flex; align-items: center; gap: .5rem; }
+.kal-zaglavlje .avatar { width: 28px; height: 28px; font-size: .7rem; }
+.kal-sati { border-right: 1px solid var(--linija); }
+.kal-sat { font-size: .72rem; color: var(--muted); text-align: right; padding-right: .5rem; transform: translateY(-.5em); font-variant-numeric: tabular-nums; }
+.kal-kolona { position: relative; border-left: 1px solid var(--linija); min-width: 160px; }
+.kal-linija { position: absolute; left: 0; right: 0; border-top: 1px solid var(--siva-svetla); }
+.kal-linija.puni { border-top-color: var(--linija); }
+.kal-zatvoreno { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(45deg, var(--krem), var(--krem) 6px, var(--siva-svetla) 6px, var(--siva-svetla) 12px); }
+.kal-blok { position: absolute; left: 4px; right: 4px; border-radius: 8px; padding: .3rem .5rem; font-size: .78rem; overflow: hidden; cursor: pointer; border-left: 3px solid var(--malina); background: var(--malina-svetla); color: var(--malina-tamna); line-height: 1.3; }
+.kal-blok:hover { filter: brightness(.97); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.kal-blok b { display: block; font-size: .8rem; }
+.kal-blok.zavrsen { background: var(--zelena-svetla); color: var(--zelena); border-left-color: var(--zelena); }
+.kal-blok.nije_dosao { background: var(--zuta-svetla); color: var(--zuta); border-left-color: var(--zuta); }
+.kal-blok.otkazan { background: var(--siva-svetla); color: var(--muted); border-left-color: #c9bec3; text-decoration: line-through; opacity: .7; }
+.kal-sada { position: absolute; left: 0; right: 0; border-top: 2px solid var(--malina); z-index: 2; }
+.kal-sada::before { content: ""; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--malina); }
+
+.osoba-kartice { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.osoba-kartica { background: var(--belo); border-radius: var(--radius); box-shadow: var(--senka); padding: 1.25rem; display: flex; gap: .9rem; align-items: flex-start; cursor: pointer; }
+.osoba-kartica:hover { box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 12px 28px rgba(43,27,34,.1); }
+.osoba-kartica .ime { font-weight: 600; }
+.osoba-kartica.neaktivna { opacity: .55; }
+
+.info-traka { background: var(--malina-svetla); color: var(--malina-tamna); border-radius: 12px; padding: .85rem 1rem; font-size: .9rem; margin-bottom: 1.25rem; }
+
+.dani-rada { display: grid; gap: .5rem; }
+.dan-rada { display: grid; grid-template-columns: 150px 1fr 1fr; gap: .75rem; align-items: center; }
+.dan-rada label { display: flex; align-items: center; gap: .5rem; font-weight: 500; }
+.dan-rada input[type="time"] { padding: .5rem .7rem; border: 1px solid var(--linija); border-radius: 10px; background: var(--belo); }
+.dan-rada input:disabled { opacity: .4; }
+@media (max-width: 560px) { .dan-rada { grid-template-columns: 1fr 1fr; } .dan-rada label { grid-column: 1 / -1; } }
+
+.chk-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .4rem; }
+.chk-lista label { display: flex; align-items: center; gap: .5rem; font-size: .9rem; padding: .45rem .6rem; border: 1px solid var(--linija); border-radius: 8px; cursor: pointer; font-weight: 400; }
+input[type="checkbox"] { accent-color: var(--malina); width: 16px; height: 16px; }
+
+.sekcija { margin-bottom: 1.25rem; }
+.sekcija h2 { font-size: 1.1rem; margin-bottom: .25rem; }
+.sekcija > p { margin: 0 0 1rem; font-size: .9rem; color: var(--muted); }
+
+/* modal */
+.modal { position: fixed; inset: 0; background: rgba(43, 27, 34, .45); display: grid; place-items: center; padding: 1rem; z-index: 100; animation: fade .15s; }
+.modal-kutija { background: var(--belo); border-radius: 18px; width: 100%; max-width: 520px; max-height: 92vh; overflow: auto; padding: 1.5rem; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,.25); animation: gore .18s ease-out; }
+.modal-kutija h2 { font-size: 1.35rem; margin-bottom: 1rem; padding-right: 2rem; }
+.modal-zatvori { position: absolute; top: 1rem; right: 1rem; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--siva-svetla); cursor: pointer; font-size: 1.2rem; line-height: 1; }
+.modal-dugmad { display: flex; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1.25rem; }
+.detalj-lista { display: grid; grid-template-columns: 110px 1fr; gap: .5rem 1rem; font-size: .925rem; margin-bottom: 1rem; }
+.detalj-lista dt { color: var(--muted); }
+.detalj-lista dd { margin: 0; font-weight: 500; word-break: break-word; }
+.status-dugmad { display: flex; gap: .4rem; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--linija); }
+
+.toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: .7rem 1.2rem; border-radius: 999px; font-size: .9rem; z-index: 200; animation: gore .2s ease-out; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes gore { from { opacity: 0; transform: translateY(8px); } }
+.toast { animation-name: toastGore; }
+@keyframes toastGore { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+.okvir > *, .admin > * { min-width: 0; }
+.vel { display: inline-block; }
+.vel::first-letter { text-transform: uppercase; }
+.kal-alati .datum-naslov { display: inline-block; }
+.btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.kal-sat:first-child { transform: none; }
+
+/* prozor za potvrdu */
+.dlg { position: fixed; inset: 0; background: rgba(43, 27, 34, .5); display: grid; place-items: center; padding: 1rem; z-index: 300; animation: fade .12s; }
+.dlg-kutija { background: var(--belo); border-radius: 16px; padding: 1.4rem 1.5rem 1.2rem; max-width: 400px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.3); animation: gore .15s ease-out; }
+.dlg-kutija p { margin: 0 0 1.2rem; font-size: 1rem; }
+.dlg-dugmad { display: flex; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; }
+.btn.opasno-puno { background: #b42318; }
+.btn.opasno-puno:hover { background: #8f1c13; }
+
+/* mesečni kalendar za mušterije */
+.kal-otvori { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .8rem 1rem; margin-bottom: 1.1rem; border: 1.5px dashed #dcbcc8; border-radius: 12px; background: #fffafc; color: var(--malina-tamna); font-weight: 600; cursor: pointer; text-align: left; }
+.kal-otvori:hover { background: var(--malina-svetla); border-style: solid; }
+.kal-otvori svg { width: 20px; height: 20px; flex-shrink: 0; }
+.kal-otvori span:first-of-type { flex: 1; }
+.kal-otvori .strelica { transition: transform .2s; }
+.kal-otvori.otvoren { border-style: solid; background: var(--malina-svetla); }
+.kal-otvori.otvoren .strelica { transform: rotate(180deg); }
+.mesec { border: 1px solid var(--linija); border-radius: 14px; padding: 1rem; margin: -.4rem 0 1.25rem; max-width: 420px; animation: gore .15s ease-out; }
+.mesec-zag { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; font-size: 1.05rem; }
+.mesec-zag .btn { width: 40px; height: 40px; padding: 0; font-size: 1.2rem; }
+.mesec-mreza { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mesec-dn { text-align: center; font-size: .72rem; color: var(--muted); font-weight: 600; padding: .3rem 0; }
+.mdan { position: relative; height: 44px; border: 0; border-radius: 10px; background: none; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
+.mdan.slob::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--malina); }
+.mdan:hover:not(:disabled) { background: var(--malina-svetla); }
+.mdan.danas { box-shadow: inset 0 0 0 1.5px var(--linija); }
+.mdan.izabran { background: var(--malina); color: #fff; }
+.mdan.izabran::after { background: #fff; }
+.mdan:disabled { color: #cbbfc4; cursor: default; font-weight: 400; }
+.mdan.prazan { visibility: hidden; }
+.mesec-legenda { display: flex; align-items: baseline; gap: .4rem; margin-top: .6rem; font-size: .78rem; color: var(--muted); }
+.mesec-legenda .tackica { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--malina); }
+
+/* zakazivanje unapred (podešavanja) */
+.preseti { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.1rem; }
+.preset { padding: .55rem 1rem; min-height: 40px; border: 1.5px solid var(--linija); border-radius: 999px; background: var(--belo); font-weight: 600; cursor: pointer; }
+.preset:hover { border-color: #dcbcc8; background: #fffafc; }
+.preset.aktivan { background: var(--malina); border-color: var(--malina); color: #fff; }
+.red-unapred { display: grid; grid-template-columns: 140px 180px; gap: 0 .75rem; }
+@media (max-width: 420px) { .red-unapred { grid-template-columns: 1fr 1fr; } }
+.unapred-pregled { background: var(--malina-svetla); color: var(--malina-tamna); border-radius: 10px; padding: .75rem 1rem; font-size: .925rem; }
+
+/* pauze u radnom vremenu */
+.dan-blok { padding: .45rem 0; border-bottom: 1px solid var(--siva-svetla); }
+.dan-blok:last-child { border-bottom: 0; }
+.dan-rada { grid-template-columns: 150px 1fr 1fr 110px; }
+.pauze .dan-rada { margin-top: .45rem; }
+.pauza-oznaka { padding-left: 1.6rem; color: var(--muted); font-size: .875rem; }
+.pauza-red input[type="time"] { background: var(--zuta-svetla); border-color: #f1dcb4; }
+.dan-rada .btn.tekst:disabled { opacity: .35; }
+@media (max-width: 560px) {
+  .dan-rada { grid-template-columns: 1fr 1fr auto; }
+  .dan-rada label, .pauza-oznaka { grid-column: 1 / -1; }
+  .pauza-oznaka { padding-left: 0; }
+}
+.kal-pauza { position: absolute; left: 0; right: 0; z-index: 1; background: repeating-linear-gradient(45deg, var(--zuta-svetla), var(--zuta-svetla) 6px, #fbe7c4 6px, #fbe7c4 12px); border-top: 1px dashed #e8c98f; border-bottom: 1px dashed #e8c98f; display: flex; align-items: center; justify-content: center; cursor: default; }
+.kal-pauza span { font-size: .72rem; font-weight: 600; color: var(--zuta); background: rgba(255,255,255,.75); padding: .1rem .5rem; border-radius: 999px; }
+.kal-blok { z-index: 2; }
+
+</style>
+</head>
+<body>
+<div id="strana-klijent" hidden>
+<header class="hero">
+    <div class="hero-sadrzaj">
+      <h1 id="naziv"></h1>
+      <p id="slogan"></p>
+      <div class="hero-info" id="hero-info"></div>
+    </div>
+  </header>
+
+  <main class="okvir">
+    <section class="kartica">
+      <div class="koraci" id="koraci"></div>
+      <div id="korak"></div>
+    </section>
+    <aside class="kartica rezime" id="rezime"></aside>
+  </main>
+
+  <footer class="podnozje">
+    <a href="#admin">Prijava za vlasnika</a>
+  </footer>
+</div>
+<div id="strana-admin" hidden>
+<div id="login" class="login-strana hidden">
+    <form class="login-kartica" id="login-forma">
+      <h1 id="login-naziv">Prijava</h1>
+      <p class="muted" style="margin:0 0 1.5rem">Panel za vlasnika salona</p>
+      <div class="polje"><label for="korisnik">Korisničko ime</label><input id="korisnik" autocomplete="username" required></div>
+      <div class="polje"><label for="lozinka">Lozinka</label><input id="lozinka" type="password" autocomplete="current-password" required></div>
+      <div id="login-greska" class="greska hidden" style="color:#b42318;font-size:.85rem;margin-bottom:.5rem">Pogrešno korisničko ime ili lozinka.</div>
+      <button class="btn" type="submit">Prijavi se</button>
+      <div class="demo-napomena">Prototip — početni podaci: <b>admin</b> / <b>malina123</b> (menjaju se u Podešavanjima).</div>
+      <p style="text-align:center;margin:1rem 0 0;font-size:.85rem"><a href="#">← Nazad na zakazivanje</a></p>
+    </form>
+  </div>
+
+  <div id="app" class="admin hidden">
+    <nav class="meni" id="meni"></nav>
+    <main class="sadrzaj" id="sadrzaj"></main>
+  </div>
+
+  <div id="modal" class="modal hidden"><div class="modal-kutija"><button class="modal-zatvori" data-zatvori aria-label="Zatvori">×</button><div id="modal-sadrzaj"></div></div></div>
+</div>
+<script>
+/*
+  OSNOVNA PODEŠAVANJA SALONA
+  --------------------------
+  Ovo su početne vrednosti. Vlasnik ih kasnije menja iz panela (admin.html),
+  a izmene iz panela imaju prednost nad ovim fajlom.
+  Za novog klijenta (drugi salon) samo promeni ovaj fajl.
+*/
+window.SALON_CONFIG = {
+  naziv: "Studio Malina",
+  slogan: "Zakaži svoj termin za par klikova",
+  adresa: "Beograd",
+  telefon: "+381 60 000 0000",
+
+  korakMinuta: 30,   // na koliko minuta se nude termini (15, 30, 60...)
+  // do kada mušterija može da zakaže: jedinica je "dan", "nedelja", "mesec" ili "godina"
+  // primeri: { broj: 30, jedinica: "dan" }, { broj: 6, jedinica: "mesec" }, { broj: 2, jedinica: "godina" }
+  zakazivanjeUnapred: { broj: 1, jedinica: "godina" },
+
+  // 0 = nedelja, 1 = ponedeljak ... 6 = subota; null = ne radi
+  radnoVreme: {
+    1: ["09:00", "20:00"],
+    2: ["09:00", "20:00"],
+    3: ["09:00", "20:00"],
+    4: ["09:00", "20:00"],
+    5: ["09:00", "20:00"],
+    6: ["09:00", "15:00"],
+    0: null
+  },
+
+  // Pauze po danima (isti brojevi dana kao gore). U pauzi se ne mogu zakazati termini.
+  // primer: 1: [["14:00", "15:30"]] = ponedeljkom pauza od 14:00 do 15:30 (može ih biti i više)
+  pauze: {},
+
+  // Primer usluga — menjaju se iz panela
+  usluge: [
+    { id: "u1", naziv: "Usluga 1", kategorija: "Osnovne usluge", trajanje: 30, cena: 1500, opis: "Kratak opis usluge" },
+    { id: "u2", naziv: "Usluga 2", kategorija: "Osnovne usluge", trajanje: 60, cena: 2500, opis: "Kratak opis usluge" },
+    { id: "u3", naziv: "Usluga 3", kategorija: "Posebne usluge", trajanje: 90, cena: 3500, opis: "Kratak opis usluge" }
+  ],
+
+  // Osoblje: prazna lista = salon radi sa jednim kalendarom (jedna osoba).
+  // Kad dodaš osoblje, mušterija bira kod koga zakazuje.
+  osoblje: [],
+
+  // SAMO ZA PROTOTIP — prava verzija će imati pravu prijavu na serveru
+  admin: { korisnik: "admin", lozinka: "malina123" }
+};
+
+</script>
+<script>
+/*
+  SKLADIŠTE PODATAKA (prototip)
+  Sve se čuva u browseru (localStorage). U pravoj verziji ovaj fajl se menja
+  pozivima ka bazi (npr. Supabase), a ostatak aplikacije ostaje isti.
+*/
+const U = {
+  toMin: s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; },
+  fromMin: m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"),
+  ymd: d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+  parse: s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); },
+  dodajDane: (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; },
+  datumDugi: s => new Intl.DateTimeFormat("sr-Latn-RS", { weekday: "long", day: "numeric", month: "long" }).format(U.parse(s)),
+  datumSaGodinom: s => new Intl.DateTimeFormat("sr-Latn-RS", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(U.parse(s)),
+  datumKratkiG: s => new Intl.DateTimeFormat("sr-Latn-RS", { day: "numeric", month: "short", year: "numeric" }).format(U.parse(s)),
+  datumKratki: s => new Intl.DateTimeFormat("sr-Latn-RS", { day: "numeric", month: "short" }).format(U.parse(s)),
+  danKratki: d => ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"][d.getDay()],
+  cena: n => Number(n || 0).toLocaleString("sr-RS") + " RSD",
+  trajanje: m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) + " min" : ""}`,
+  esc: s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
+  id: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+  kod: () => Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join(""),
+  inicijali: ime => String(ime || "?").split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase(),
+  DANI: ["Nedelja", "Ponedeljak", "Utorak", "Sreda", "Četvrtak", "Petak", "Subota"]
+};
+
+const STATUSI = {
+  zakazan: "Zakazan",
+  zavrsen: "Završen",
+  nije_dosao: "Nije došao/la",
+  otkazan: "Otkazan"
+};
+
+const Store = (() => {
+  const K = { podesavanja: "zk_podesavanja", termini: "zk_termini" };
+  const memorija = {}; // rezerva ako browser ne dozvoli localStorage
+  const read = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? memorija[k] ?? def; } catch { return memorija[k] ?? def; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { memorija[k] = v; } };
+
+  function podesavanja() {
+    const baza = structuredClone(window.SALON_CONFIG);
+    const sacuvano = read(K.podesavanja, null);
+    if (sacuvano && sacuvano.danaUnapred && !sacuvano.zakazivanjeUnapred) // stara podešavanja (samo dani)
+      sacuvano.zakazivanjeUnapred = { broj: Number(sacuvano.danaUnapred), jedinica: "dan" };
+    return sacuvano ? { ...baza, ...sacuvano } : baza;
+  }
+
+  /* ---------- period zakazivanja unapred ---------- */
+  const JEDINICE = { dan: 1095, nedelja: 156, mesec: 36, godina: 3 }; // najviše dozvoljeno (≈ 3 godine)
+  function period(p) {
+    const z = p.zakazivanjeUnapred || { broj: Number(p.danaUnapred) || 30, jedinica: "dan" };
+    const jedinica = z.jedinica in JEDINICE ? z.jedinica : "dan";
+    const broj = Math.min(JEDINICE[jedinica], Math.max(1, Math.round(Number(z.broj)) || 1));
+    return { broj, jedinica };
+  }
+  // poslednji dan kad mušterija još može da zakaže (uključujući taj dan)
+  function poslednjiDan(p, od = new Date()) {
+    const { broj, jedinica } = period(p);
+    const d = new Date(od.getFullYear(), od.getMonth(), od.getDate());
+    if (jedinica === "dan") return U.dodajDane(d, broj - 1);
+    if (jedinica === "nedelja") return U.dodajDane(d, broj * 7 - 1);
+    const meseci = jedinica === "godina" ? broj * 12 : broj;
+    const g = d.getFullYear(), m = d.getMonth() + meseci;
+    const zadnjiUMesecu = new Date(g, m + 1, 0).getDate();
+    return new Date(g, m, Math.min(d.getDate(), zadnjiUMesecu));
+  }
+  // srpska množina: 1 dan / 2 dana / 5 dana
+  const oblik = (n, jedan, malo, mnogo) => n % 10 === 1 && n % 100 !== 11 ? jedan : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? malo : mnogo;
+  // tekst za rečenicu "do ___ unapred": "30 dana", "2 nedelje", "6 meseci", "godinu dana", "2 godine"
+  function opisPerioda(p) {
+    const { broj: n, jedinica } = period(p);
+    if (jedinica === "dan") return `${n} ${oblik(n, "dana", "dana", "dana")}`;
+    if (jedinica === "nedelja") return `${n} ${oblik(n, "nedelje", "nedelje", "nedelja")}`;
+    if (jedinica === "mesec") return `${n} ${oblik(n, "meseca", "meseca", "meseci")}`;
+    return n === 1 ? "godinu dana" : `${n} ${oblik(n, "godine", "godine", "godina")}`;
+  }
+  const sacuvajPodesavanja = p => write(K.podesavanja, p);
+  const resetPodesavanja = () => { delete memorija[K.podesavanja]; try { localStorage.removeItem(K.podesavanja); } catch {} };
+
+  const termini = () => read(K.termini, []);
+  const sacuvajTermine = t => write(K.termini, t);
+
+  function dodajTermin(t) {
+    const novi = { id: U.id(), kod: U.kod(), status: "zakazan", kreirano: new Date().toISOString(), ...t };
+    sacuvajTermine([...termini(), novi]);
+    return novi;
+  }
+  function izmeniTermin(id, izmene) {
+    sacuvajTermine(termini().map(t => t.id === id ? { ...t, ...izmene } : t));
+  }
+  function obrisiTermin(id) {
+    sacuvajTermine(termini().filter(t => t.id !== id));
+  }
+
+  /* ---------- pauze u radnom vremenu ---------- */
+  // pauze za dan u nedelji (0 = nedelja ... 6 = subota), u minutima: [[od, do], ...]
+  function pauzeDana(p, dan) {
+    const rv = p.radnoVreme[dan];
+    if (!rv) return [];
+    const [o, z] = rv.map(U.toMin);
+    return ((p.pauze || {})[dan] || [])
+      .map(([a, b]) => [U.toMin(a), U.toMin(b)])
+      .filter(([a, b]) => a < b && a < z && b > o)
+      .sort((x, y) => x[0] - y[0]);
+  }
+  const uPauzi = (p, datum, od, doo) => pauzeDana(p, U.parse(datum).getDay()).some(([a, b]) => od < b && a < doo);
+  // "09:00–14:00 i 15:30–20:00"
+  function opisRadnogVremena(p, dan) {
+    const rv = p.radnoVreme[dan];
+    if (!rv) return "";
+    const delovi = [];
+    let poc = U.toMin(rv[0]);
+    for (const [a, b] of pauzeDana(p, dan)) { if (a > poc) delovi.push([poc, a]); poc = Math.max(poc, b); }
+    if (U.toMin(rv[1]) > poc) delovi.push([poc, U.toMin(rv[1])]);
+    return delovi.map(([a, b]) => `${U.fromMin(a)}–${U.fromMin(b)}`).join(" i ");
+  }
+
+  // Osoblje koje radi datu uslugu (prazna lista usluga kod osobe = radi sve)
+  function osobljeZaUslugu(p, usluga) {
+    return (p.osoblje || []).filter(o => o.aktivan !== false && (!o.usluge?.length || o.usluge.includes(usluga.id)));
+  }
+
+  /*
+    Slobodni termini za dan.
+    izbor: id osobe | "bilo" (bilo ko) | null (salon bez osoblja)
+    Vraća [{ vreme: "10:00", osobljeId }]
+  */
+  function slobodniTermini(p, datum, usluga, izbor, ignorisiId) {
+    const rv = p.radnoVreme[U.parse(datum).getDay()];
+    if (!rv || !usluga) return [];
+    const [od, doo] = rv.map(U.toMin);
+    const pauze = pauzeDana(p, U.parse(datum).getDay());
+    const trajanje = Number(usluga.trajanje);
+    const korak = Number(p.korakMinuta) || 30;
+
+    let kandidati;
+    const moguci = osobljeZaUslugu(p, usluga);
+    if (!(p.osoblje || []).length) kandidati = [null];
+    else if (izbor && izbor !== "bilo") kandidati = [izbor];
+    else kandidati = moguci.map(o => o.id);
+    if (!kandidati.length) return [];
+
+    const zauzeti = termini().filter(t => t.datum === datum && t.status !== "otkazan" && t.id !== ignorisiId);
+    const sada = new Date();
+    const danas = U.ymd(sada) === datum;
+    const sadaMin = sada.getHours() * 60 + sada.getMinutes();
+
+    const out = [];
+    for (let s = od; s + trajanje <= doo; s += korak) {
+      if (danas && s <= sadaMin) continue;
+      const kraj = s + trajanje;
+      if (pauze.some(([a, b]) => s < b && a < kraj)) continue; // termin ne sme da upadne u pauzu
+      const slobodna = kandidati.find(oid => !zauzeti.some(t => {
+        if (oid !== null && t.osobljeId && t.osobljeId !== oid) return false;
+        const ts = U.toMin(t.vreme), tk = ts + Number(t.trajanje);
+        return s < tk && ts < kraj;
+      }));
+      if (slobodna !== undefined) out.push({ vreme: U.fromMin(s), osobljeId: slobodna });
+    }
+    return out;
+  }
+
+  return { pauzeDana, uPauzi, opisRadnogVremena, JEDINICE, period, poslednjiDan, opisPerioda, podesavanja, sacuvajPodesavanja, resetPodesavanja, termini, sacuvajTermine, dodajTermin, izmeniTermin, obrisiTermin, osobljeZaUslugu, slobodniTermini };
+})();
+
+/* sessionStorage sa rezervom (neki browseri/okviri ga blokiraju) */
+const Ses = (() => {
+  const m = {};
+  return {
+    getItem: k => { try { return sessionStorage.getItem(k) ?? m[k] ?? null; } catch { return m[k] ?? null; } },
+    setItem: (k, v) => { m[k] = String(v); try { sessionStorage.setItem(k, v); } catch {} },
+    removeItem: k => { delete m[k]; try { sessionStorage.removeItem(k); } catch {} }
+  };
+})();
+
+/* Prozori za poruke i potvrde unutar stranice (umesto alert/confirm) */
+function pitaj(tekst, { ok = "Da, nastavi", otkazi = "Odustani", opasno = true, samoOk = false } = {}) {
+  return new Promise(resolve => {
+    const el = document.createElement("div");
+    el.className = "dlg";
+    el.innerHTML = `<div class="dlg-kutija" role="alertdialog" aria-modal="true">
+      <p>${U.esc(tekst)}</p>
+      <div class="dlg-dugmad">
+        ${samoOk ? "" : `<button class="btn sekundarno" data-ne>${U.esc(otkazi)}</button>`}
+        <button class="btn ${opasno && !samoOk ? "opasno-puno" : ""}" data-da>${U.esc(ok)}</button>
+      </div></div>`;
+    const kraj = v => { el.remove(); document.removeEventListener("keydown", tast, true); resolve(v); };
+    const tast = e => { if (e.key === "Escape") { e.stopPropagation(); kraj(false); } };
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      if (e.target.closest("[data-da]")) kraj(true);
+      else if (e.target.closest("[data-ne]") || e.target === el) kraj(false);
+    });
+    document.addEventListener("keydown", tast, true);
+    document.body.appendChild(el);
+    el.querySelector("[data-da]").focus();
+  });
+}
+const obavesti = tekst => pitaj(tekst, { ok: "U redu", samoOk: true });
+
+</script>
+<script>
+{
+  const jeAdmin = location.hash === "#admin";
+  document.getElementById(jeAdmin ? "strana-admin" : "strana-klijent").hidden = false;
+  document.getElementById(jeAdmin ? "strana-klijent" : "strana-admin").remove();
+  window.addEventListener("hashchange", () => location.reload());
+  if (jeAdmin) {
+/* PANEL ZA VLASNIKA */
+(() => {
+  let p = Store.podesavanja();
+  const $ = s => document.querySelector(s);
+  const SESIJA = "zk_admin";
+  const PPM = 1.4; // piksela po minutu u kalendaru
+
+  const IK = {
+    pregled: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+    kalendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    termini: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+    usluge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>',
+    osoblje: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>',
+    podesavanja: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    spolja: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    odjava: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>'
+  };
+  const MENI = [["pregled", "Pregled"], ["kalendar", "Kalendar"], ["termini", "Svi termini"], ["usluge", "Usluge"], ["osoblje", "Osoblje"], ["podesavanja", "Podešavanja"]];
+
+  let pogled = Ses.getItem("zk_pogled") || "pregled";
+  let kalDatum = U.ymd(new Date());
+  const filter = { q: "", status: "aktivni", period: "predstojeci", osoba: "" };
+
+  /* ---------- pomoćne ---------- */
+  const imaOsoblja = () => (p.osoblje || []).length > 0;
+  const osoba = id => (p.osoblje || []).find(o => o.id === id);
+  const imeOsobe = id => osoba(id)?.ime || "—";
+  const sortTermina = (a, b) => (a.datum + a.vreme).localeCompare(b.datum + b.vreme);
+  const krajTermina = t => U.fromMin(U.toMin(t.vreme) + Number(t.trajanje));
+  const znacka = s => `<span class="znacka ${s}">${STATUSI[s]}</span>`;
+  const sacuvaj = () => { Store.sacuvajPodesavanja(p); p = Store.podesavanja(); };
+
+  function toast(tekst) {
+    document.querySelector(".toast")?.remove();
+    const el = document.createElement("div");
+    el.className = "toast"; el.textContent = tekst;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
+
+  function otvoriModal(html, posle) {
+    $("#modal-sadrzaj").innerHTML = html;
+    $("#modal").classList.remove("hidden");
+    posle?.($("#modal-sadrzaj"));
+    $("#modal-sadrzaj").querySelector("input:not([type=checkbox]),select")?.focus();
+  }
+  const zatvoriModal = () => $("#modal").classList.add("hidden");
+
+  /* ---------- prijava ---------- */
+  function start() {
+    $("#login-naziv").textContent = p.naziv;
+    document.title = `${p.naziv} — Panel`;
+    if (Ses.getItem(SESIJA) === "1") prikaziApp();
+    else { $("#login").classList.remove("hidden"); $("#korisnik").focus(); }
+  }
+  $("#login-forma").addEventListener("submit", e => {
+    e.preventDefault();
+    if ($("#korisnik").value.trim() === p.admin.korisnik && $("#lozinka").value === p.admin.lozinka) {
+      Ses.setItem(SESIJA, "1");
+      $("#login").classList.add("hidden");
+      prikaziApp();
+    } else $("#login-greska").classList.remove("hidden");
+  });
+  function prikaziApp() { $("#app").classList.remove("hidden"); render(); }
+
+  /* ---------- meni ---------- */
+  function renderMeni() {
+    $("#meni").innerHTML = `
+      <div class="logo">${U.esc(p.naziv)}<small>Panel za vlasnika</small></div>
+      ${MENI.map(([id, naziv]) => `<button class="stavka ${pogled === id ? "aktivna" : ""}" data-pogled="${id}">${IK[id]}${naziv}</button>`).join("")}
+      <div class="dno">
+        <a href="#">${IK.spolja}<span class="tekst-link">Stranica za mušterije</span></a>
+        <button data-odjava>${IK.odjava}<span class="tekst-link">Odjavi se</span></button>
+      </div>`;
+  }
+
+  function render() {
+    renderMeni();
+    const fn = { pregled: vPregled, kalendar: vKalendar, termini: vTermini, usluge: vUsluge, osoblje: vOsoblje, podesavanja: vPodesavanja }[pogled];
+    $("#sadrzaj").innerHTML = fn();
+  }
+
+  function zaglavlje(naslov, podnaslov, dugme = `<button class="btn" data-novi-termin>+ Novi termin</button>`) {
+    return `<div class="zaglavlje"><div><h1>${naslov}</h1>${podnaslov ? `<p>${podnaslov}</p>` : ""}</div>${dugme}</div>`;
+  }
+
+  function terminRed(t, saDatumom) {
+    return `<div class="termin-red" data-termin="${t.id}">
+      <div class="vreme">${t.vreme}${saDatumom ? `<small>${U.datumKratki(t.datum)}</small>` : `<small>${krajTermina(t)}</small>`}</div>
+      <div class="info"><div class="ime">${U.esc(t.ime)}</div><div class="det">${U.esc(t.uslugaNaziv)}${imaOsoblja() ? " · " + U.esc(imeOsobe(t.osobljeId)) : ""} · ${U.esc(t.telefon)}</div></div>
+      ${znacka(t.status)}
+    </div>`;
+  }
+
+  /* ---------- PREGLED ---------- */
+  function vPregled() {
+    const sve = Store.termini();
+    const aktivni = sve.filter(t => t.status !== "otkazan");
+    const sada = new Date();
+    const danas = U.ymd(sada);
+    const sadaHM = U.fromMin(sada.getHours() * 60 + sada.getMinutes());
+    const pon = U.dodajDane(sada, -((sada.getDay() + 6) % 7));
+    const odN = U.ymd(pon), doN = U.ymd(U.dodajDane(pon, 6));
+    const danasT = aktivni.filter(t => t.datum === danas).sort(sortTermina);
+    const nedelja = aktivni.filter(t => t.datum >= odN && t.datum <= doN);
+    const naredni = aktivni.filter(t => t.status === "zakazan" && (t.datum > danas || (t.datum === danas && t.vreme >= sadaHM))).sort(sortTermina);
+    const najnoviji = [...sve].sort((a, b) => b.kreirano.localeCompare(a.kreirano)).slice(0, 6);
+    const zbir = arr => arr.reduce((s, t) => s + Number(t.cena || 0), 0);
+    const sat = sada.getHours();
+    const pozdrav = sat < 12 ? "Dobro jutro" : sat < 18 ? "Dobar dan" : "Dobro veče";
+
+    return zaglavlje(pozdrav, `<span class="vel">${U.datumDugi(danas)}</span>`) + `
+      <div class="statistike">
+        <div class="stat"><div class="lb">Danas</div><div class="vr">${danasT.length}</div><div class="pod">${danasT.length === 1 ? "termin" : "termina"}</div></div>
+        <div class="stat"><div class="lb">Ove nedelje</div><div class="vr">${nedelja.length}</div><div class="pod">termina</div></div>
+        <div class="stat"><div class="lb">Prihod danas</div><div class="vr">${zbir(danasT).toLocaleString("sr-RS")}</div><div class="pod">RSD (očekivano)</div></div>
+        <div class="stat"><div class="lb">Prihod ove nedelje</div><div class="vr">${zbir(nedelja).toLocaleString("sr-RS")}</div><div class="pod">RSD (očekivano)</div></div>
+      </div>
+      <div class="dve-kolone">
+        <div class="kartica">
+          <h2>Današnji termini</h2>
+          ${danasT.length ? danasT.map(t => terminRed(t)).join("") : `<div class="prazno">Danas nema zakazanih termina.</div>`}
+          ${naredni.filter(t => t.datum !== danas).length ? `<h2 style="margin-top:1.5rem">Sledeći termini</h2>${naredni.filter(t => t.datum !== danas).slice(0, 5).map(t => terminRed(t, true)).join("")}` : ""}
+        </div>
+        <div class="kartica">
+          <h2>Najnovija zakazivanja</h2>
+          ${najnoviji.length ? najnoviji.map(t => `
+            <div class="termin-red" data-termin="${t.id}">
+              <div class="info"><div class="ime">${U.esc(t.ime)}</div><div class="det">${U.esc(t.uslugaNaziv)} · ${U.datumKratki(t.datum)} u ${t.vreme}</div></div>
+              <span class="sitno muted" style="font-size:.75rem;white-space:nowrap">${pre(t.kreirano)}</span>
+            </div>`).join("") : `<div class="prazno">Još nema zakazivanja.<br><br><button class="btn sekundarno malo" data-demo>Ubaci demo termine</button></div>`}
+        </div>
+      </div>`;
+  }
+  function pre(iso) {
+    const min = Math.round((Date.now() - new Date(iso)) / 60000);
+    if (min < 1) return "upravo";
+    if (min < 60) return `pre ${min} min`;
+    if (min < 1440) return `pre ${Math.round(min / 60)} h`;
+    return `pre ${Math.round(min / 1440)} d`;
+  }
+
+  /* ---------- KALENDAR (dnevni) ---------- */
+  function vKalendar() {
+    const termini = Store.termini().filter(t => t.datum === kalDatum);
+    const dani = Object.values(p.radnoVreme).filter(Boolean);
+    const rv = p.radnoVreme[U.parse(kalDatum).getDay()];
+    const globOd = dani.length ? Math.min(...dani.map(d => U.toMin(d[0]))) : 8 * 60;
+    const globDo = dani.length ? Math.max(...dani.map(d => U.toMin(d[1]))) : 20 * 60;
+    let od = Math.floor(Math.min(globOd, ...termini.map(t => U.toMin(t.vreme))) / 60) * 60;
+    let doo = Math.ceil(Math.max(globDo, ...termini.map(t => U.toMin(t.vreme) + Number(t.trajanje))) / 60) * 60;
+    const visina = (doo - od) * PPM;
+
+    let kolone = imaOsoblja() ? p.osoblje.filter(o => o.aktivan !== false).map(o => ({ id: o.id, ime: o.ime })) : [{ id: null, ime: "Termini" }];
+    if (imaOsoblja()) {
+      const ids = kolone.map(k => k.id);
+      if (termini.some(t => !ids.includes(t.osobljeId))) kolone.push({ id: "__ostalo", ime: "Ostalo" });
+      if (!kolone.length) kolone = [{ id: "__ostalo", ime: "Termini" }];
+    }
+    const uKoloni = (t, k) => !imaOsoblja() || k.id === t.osobljeId || (k.id === "__ostalo" && !kolone.some(x => x.id === t.osobljeId));
+
+    const linije = [];
+    for (let m = od; m <= doo; m += 30) linije.push(`<div class="kal-linija ${m % 60 === 0 ? "puni" : ""}" style="top:${(m - od) * PPM}px"></div>`);
+    const zatvoreno = rv
+      ? `<div class="kal-zatvoreno" style="top:0;height:${Math.max(0, U.toMin(rv[0]) - od) * PPM}px"></div><div class="kal-zatvoreno" style="top:${(U.toMin(rv[1]) - od) * PPM}px;bottom:0"></div>`
+      : `<div class="kal-zatvoreno" style="top:0;bottom:0"></div>`;
+    const pauze = Store.pauzeDana(p, U.parse(kalDatum).getDay()).map(([a, b]) =>
+      `<div class="kal-pauza" style="top:${(a - od) * PPM}px;height:${(b - a) * PPM}px"><span>Pauza ${U.fromMin(a)}–${U.fromMin(b)}</span></div>`).join("");
+    const sada = new Date(), sadaMin = sada.getHours() * 60 + sada.getMinutes();
+    const linijaSada = kalDatum === U.ymd(sada) && sadaMin >= od && sadaMin <= doo ? `<div class="kal-sada" style="top:${(sadaMin - od) * PPM}px"></div>` : "";
+
+    const sati = [];
+    for (let m = od; m < doo; m += 60) sati.push(`<div class="kal-sat" style="height:${60 * PPM}px">${U.fromMin(m)}</div>`);
+
+    const brAktivnih = termini.filter(t => t.status !== "otkazan").length;
+    return zaglavlje("Kalendar", rv ? `Radno vreme ${Store.opisRadnogVremena(p, U.parse(kalDatum).getDay())} · ${brAktivnih} ${brAktivnih === 1 ? "termin" : "termina"}` : "Neradni dan") + `
+      <div class="kal-alati">
+        <button class="btn sekundarno malo" data-kal="-1">←</button>
+        <button class="btn sekundarno malo" data-kal="danas">Danas</button>
+        <button class="btn sekundarno malo" data-kal="1">→</button>
+        <span class="datum-naslov">${U.datumDugi(kalDatum)}</span>
+        <input type="date" id="kal-datum" value="${kalDatum}">
+      </div>
+      <div class="kalendar" style="grid-template-columns: 56px repeat(${kolone.length}, minmax(160px, 1fr))">
+        <div class="kal-zaglavlje" style="border-right:1px solid var(--linija)"></div>
+        ${kolone.map(k => `<div class="kal-zaglavlje" style="border-left:1px solid var(--linija)">${imaOsoblja() && k.id !== "__ostalo" ? `<span class="avatar">${U.inicijali(k.ime)}</span>` : ""}${U.esc(k.ime)}</div>`).join("")}
+        <div class="kal-sati" style="height:${visina}px;padding-top:0">${sati.join("")}</div>
+        ${kolone.map(k => `<div class="kal-kolona" style="height:${visina}px" data-kolona="${k.id ?? ""}">
+          ${zatvoreno}${pauze}${linije.join("")}${linijaSada}
+          ${termini.filter(t => uKoloni(t, k)).sort((a, b) => (a.status === "otkazan") - (b.status === "otkazan")).map(t => `
+            <div class="kal-blok ${t.status}" data-termin="${t.id}" style="top:${(U.toMin(t.vreme) - od) * PPM}px;height:${Math.max(24, t.trajanje * PPM - 2)}px">
+              <b>${t.vreme} ${U.esc(t.ime)}</b>${U.esc(t.uslugaNaziv)}
+            </div>`).join("")}
+        </div>`).join("")}
+      </div>
+      <p class="muted" style="font-size:.85rem;margin-top:.75rem">Klikni na prazno mesto u kalendaru da dodaš termin u to vreme.</p>`;
+  }
+
+  /* ---------- SVI TERMINI ---------- */
+  function filtriraniTermini() {
+    const sada = new Date(), danas = U.ymd(sada);
+    const q = filter.q.toLowerCase();
+    return Store.termini().filter(t => {
+      if (filter.status === "aktivni" && t.status === "otkazan") return false;
+      if (!["aktivni", "svi"].includes(filter.status) && t.status !== filter.status) return false;
+      if (filter.period === "predstojeci" && t.datum < danas) return false;
+      if (filter.period === "prosli" && t.datum >= danas) return false;
+      if (filter.period === "danas" && t.datum !== danas) return false;
+      if (filter.osoba && t.osobljeId !== filter.osoba) return false;
+      if (q && ![t.ime, t.telefon, t.email, t.kod, t.uslugaNaziv].some(x => String(x || "").toLowerCase().includes(q))) return false;
+      return true;
+    }).sort((a, b) => filter.period === "prosli" ? sortTermina(b, a) : sortTermina(a, b));
+  }
+
+  function vTermini() {
+    return zaglavlje("Svi termini", "Pretraga po imenu, telefonu ili broju rezervacije") + `
+      <div class="alati">
+        <input type="search" id="f-q" placeholder="Pretraži..." value="${U.esc(filter.q)}">
+        <select id="f-period">
+          ${[["predstojeci", "Predstojeći"], ["danas", "Danas"], ["prosli", "Prošli"], ["svi", "Svi datumi"]].map(([v, n]) => `<option value="${v}" ${filter.period === v ? "selected" : ""}>${n}</option>`).join("")}
+        </select>
+        <select id="f-status">
+          ${[["aktivni", "Bez otkazanih"], ["svi", "Svi statusi"], ...Object.entries(STATUSI)].map(([v, n]) => `<option value="${v}" ${filter.status === v ? "selected" : ""}>${n}</option>`).join("")}
+        </select>
+        ${imaOsoblja() ? `<select id="f-osoba"><option value="">Svo osoblje</option>${p.osoblje.map(o => `<option value="${o.id}" ${filter.osoba === o.id ? "selected" : ""}>${U.esc(o.ime)}</option>`).join("")}</select>` : ""}
+      </div>
+      <div class="kartica" style="padding:0"><div class="tabela-omot" id="tabela-termina">${tabelaTermina()}</div></div>`;
+  }
+  function tabelaTermina() {
+    const lista = filtriraniTermini();
+    if (!lista.length) return `<div class="prazno" style="margin:1rem">Nema termina za izabrane filtere.</div>`;
+    return `<table><thead><tr><th>Datum</th><th>Vreme</th><th>Mušterija</th><th>Usluga</th>${imaOsoblja() ? "<th>Osoba</th>" : ""}<th>Cena</th><th>Status</th></tr></thead><tbody>
+      ${lista.map(t => `<tr data-termin="${t.id}">
+        <td style="white-space:nowrap">${U.datumKratki(t.datum)} <span class="sitno">${U.danKratki(U.parse(t.datum))}</span></td>
+        <td style="white-space:nowrap">${t.vreme}–${krajTermina(t)}</td>
+        <td><div style="font-weight:600">${U.esc(t.ime)}</div><div class="sitno">${U.esc(t.telefon)}</div></td>
+        <td>${U.esc(t.uslugaNaziv)}</td>
+        ${imaOsoblja() ? `<td>${U.esc(imeOsobe(t.osobljeId))}</td>` : ""}
+        <td style="white-space:nowrap">${U.cena(t.cena)}</td>
+        <td>${znacka(t.status)}</td>
+      </tr>`).join("")}
+    </tbody></table>
+    <div class="muted" style="padding:.75rem;font-size:.85rem">${lista.length} ${lista.length === 1 ? "termin" : "termina"}</div>`;
+  }
+
+  /* ---------- DETALJI TERMINA ---------- */
+  function detalji(id) {
+    const t = Store.termini().find(x => x.id === id);
+    if (!t) return;
+    const tel = t.telefon.replace(/[^\d+]/g, "");
+    otvoriModal(`
+      <h2>${U.esc(t.ime)}</h2>
+      <dl class="detalj-lista">
+        <dt>Status</dt><dd>${znacka(t.status)}</dd>
+        <dt>Usluga</dt><dd>${U.esc(t.uslugaNaziv)} · ${U.trajanje(t.trajanje)}</dd>
+        ${imaOsoblja() ? `<dt>Osoba</dt><dd>${U.esc(imeOsobe(t.osobljeId))}</dd>` : ""}
+        <dt>Termin</dt><dd class="vel">${U.datumDugi(t.datum)}, ${t.vreme}–${krajTermina(t)}</dd>
+        <dt>Cena</dt><dd>${U.cena(t.cena)}</dd>
+        <dt>Telefon</dt><dd><a href="tel:${tel}">${U.esc(t.telefon)}</a> · <a href="viber://chat?number=${encodeURIComponent(tel)}">Viber</a></dd>
+        ${t.email ? `<dt>Email</dt><dd><a href="mailto:${U.esc(t.email)}">${U.esc(t.email)}</a></dd>` : ""}
+        ${t.napomena ? `<dt>Napomena</dt><dd>${U.esc(t.napomena)}</dd>` : ""}
+        <dt>Rezervacija</dt><dd><code>${t.kod}</code> · ${t.izvor === "online" ? "zakazano online" : "uneo vlasnik"}</dd>
+        <dt>Zakazano</dt><dd>${new Date(t.kreirano).toLocaleString("sr-Latn-RS", { dateStyle: "medium", timeStyle: "short" })}</dd>
+      </dl>
+      <div class="status-dugmad">
+        ${Object.entries(STATUSI).filter(([s]) => s !== t.status).map(([s, n]) => `<button class="btn sekundarno malo" data-status="${s}" data-id="${t.id}">${s === "zakazan" ? "Vrati na zakazan" : s === "otkazan" ? "Otkaži" : "Označi: " + n}</button>`).join("")}
+      </div>
+      <div class="modal-dugmad">
+        <button class="btn opasno malo" data-obrisi-termin="${t.id}">Obriši</button>
+        <button class="btn sekundarno malo" data-izmeni-termin="${t.id}">Izmeni</button>
+        <button class="btn malo" data-zatvori>Zatvori</button>
+      </div>`);
+  }
+
+  /* ---------- FORMA TERMINA (novi / izmena) ---------- */
+  function formaTermina(t = null, predlog = {}) {
+    if (!p.usluge.length) { obavesti("Prvo dodaj bar jednu uslugu."); return; }
+    const v = t || { uslugaId: p.usluge[0].id, osobljeId: predlog.osobljeId ?? (imaOsoblja() ? "bilo" : null), datum: predlog.datum || kalDatum, vreme: predlog.vreme || "", ime: "", telefon: "", email: "", napomena: "" };
+    otvoriModal(`
+      <h2>${t ? "Izmena termina" : "Novi termin"}</h2>
+      <form id="forma-termina" novalidate>
+        <div class="polje"><label>Usluga</label><select name="uslugaId">${p.usluge.map(u => `<option value="${u.id}" ${u.id === v.uslugaId ? "selected" : ""}>${U.esc(u.naziv)} — ${U.trajanje(u.trajanje)}, ${U.cena(u.cena)}</option>`).join("")}</select></div>
+        ${imaOsoblja() ? `<div class="polje"><label>Osoba</label><select name="osobljeId"></select></div>` : ""}
+        <div class="red-2">
+          <div class="polje"><label>Datum</label><input type="date" name="datum" value="${v.datum}" required></div>
+          <div class="polje"><label>Vreme</label><select name="vreme"></select></div>
+        </div>
+        <div class="polje"><label>Ime i prezime</label><input name="ime" value="${U.esc(v.ime)}" required></div>
+        <div class="red-2">
+          <div class="polje"><label>Telefon</label><input name="telefon" type="tel" value="${U.esc(v.telefon)}" required></div>
+          <div class="polje"><label>Email <span class="opc">(opciono)</span></label><input name="email" type="email" value="${U.esc(v.email)}"></div>
+        </div>
+        <div class="polje"><label>Napomena <span class="opc">(opciono)</span></label><textarea name="napomena" rows="2">${U.esc(v.napomena)}</textarea></div>
+        <div class="modal-dugmad"><button type="button" class="btn sekundarno" data-zatvori>Odustani</button><button class="btn" type="submit">${t ? "Sačuvaj izmene" : "Zakaži"}</button></div>
+      </form>`, el => {
+      const f = el.querySelector("form");
+      const usluga = () => p.usluge.find(u => u.id === f.uslugaId.value);
+      const osveziOsoblje = () => {
+        if (!f.osobljeId) return;
+        const lista = Store.osobljeZaUslugu(p, usluga());
+        const trenutno = f.osobljeId.value || v.osobljeId;
+        f.osobljeId.innerHTML = `<option value="bilo">Bilo ko slobodan</option>` + lista.map(o => `<option value="${o.id}" ${o.id === trenutno ? "selected" : ""}>${U.esc(o.ime)}</option>`).join("");
+      };
+      const osveziVreme = () => {
+        const izbor = f.osobljeId ? f.osobljeId.value : null;
+        const slobodni = Store.slobodniTermini(p, f.datum.value, usluga(), izbor, t?.id);
+        const trenutno = f.vreme.value || v.vreme;
+        f.vreme.innerHTML = slobodni.length
+          ? slobodni.map(s => `<option value="${s.vreme}" data-oid="${s.osobljeId ?? ""}" ${s.vreme === trenutno ? "selected" : ""}>${s.vreme}</option>`).join("")
+          : `<option value="">Nema slobodnih termina</option>`;
+      };
+      f.uslugaId.addEventListener("change", () => { osveziOsoblje(); osveziVreme(); });
+      f.osobljeId?.addEventListener("change", osveziVreme);
+      f.datum.addEventListener("change", osveziVreme);
+      osveziOsoblje(); osveziVreme();
+
+      f.addEventListener("submit", e => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(f));
+        if (!d.vreme) return obavesti("Izaberi slobodno vreme.");
+        if (d.ime.trim().length < 2 || d.telefon.replace(/\D/g, "").length < 6) return obavesti("Unesi ime i telefon mušterije.");
+        const u = usluga();
+        const osobljeId = imaOsoblja() ? (f.vreme.selectedOptions[0].dataset.oid || null) : null;
+        const podaci = { uslugaId: u.id, uslugaNaziv: u.naziv, trajanje: Number(u.trajanje), cena: Number(u.cena), osobljeId, datum: d.datum, vreme: d.vreme, ime: d.ime.trim(), telefon: d.telefon.trim(), email: d.email.trim(), napomena: d.napomena.trim() };
+        if (t) { Store.izmeniTermin(t.id, podaci); toast("Termin je izmenjen"); }
+        else { Store.dodajTermin({ ...podaci, izvor: "vlasnik" }); toast("Termin je zakazan"); }
+        zatvoriModal(); render();
+      });
+    });
+  }
+
+  /* ---------- USLUGE ---------- */
+  function vUsluge() {
+    return zaglavlje("Usluge", "Ono što mušterije vide i biraju pri zakazivanju", `<button class="btn" data-nova-usluga>+ Nova usluga</button>`) + `
+      <div class="kartica" style="padding:0"><div class="tabela-omot">
+      ${p.usluge.length ? `<table><thead><tr><th>Naziv</th><th>Kategorija</th><th>Trajanje</th><th>Cena</th></tr></thead><tbody>
+        ${p.usluge.map(u => `<tr data-usluga="${u.id}"><td><div style="font-weight:600">${U.esc(u.naziv)}</div>${u.opis ? `<div class="sitno">${U.esc(u.opis)}</div>` : ""}</td><td>${U.esc(u.kategorija || "—")}</td><td>${U.trajanje(u.trajanje)}</td><td>${U.cena(u.cena)}</td></tr>`).join("")}
+      </tbody></table>` : `<div class="prazno" style="margin:1rem">Još nema usluga. Dodaj prvu.</div>`}
+      </div></div>`;
+  }
+  function formaUsluge(u = null) {
+    const v = u || { naziv: "", kategorija: p.usluge.at(-1)?.kategorija || "", trajanje: 30, cena: "", opis: "" };
+    const kategorije = [...new Set(p.usluge.map(x => x.kategorija).filter(Boolean))];
+    otvoriModal(`
+      <h2>${u ? "Izmena usluge" : "Nova usluga"}</h2>
+      <form id="forma-usluge">
+        <div class="polje"><label>Naziv</label><input name="naziv" value="${U.esc(v.naziv)}" required></div>
+        <div class="polje"><label>Kategorija <span class="opc">(grupiše usluge na stranici)</span></label><input name="kategorija" list="kategorije" value="${U.esc(v.kategorija)}"><datalist id="kategorije">${kategorije.map(k => `<option value="${U.esc(k)}">`).join("")}</datalist></div>
+        <div class="red-2">
+          <div class="polje"><label>Trajanje (minuta)</label><input name="trajanje" type="number" min="5" step="5" value="${v.trajanje}" required></div>
+          <div class="polje"><label>Cena (RSD)</label><input name="cena" type="number" min="0" step="50" value="${v.cena}" required></div>
+        </div>
+        <div class="polje"><label>Opis <span class="opc">(opciono)</span></label><input name="opis" value="${U.esc(v.opis)}"></div>
+        <div class="modal-dugmad">
+          ${u ? `<button type="button" class="btn opasno" data-obrisi-uslugu="${u.id}" style="margin-right:auto">Obriši</button>` : ""}
+          <button type="button" class="btn sekundarno" data-zatvori>Odustani</button><button class="btn" type="submit">Sačuvaj</button>
+        </div>
+      </form>`, el => el.querySelector("form").addEventListener("submit", e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target));
+      const nova = { naziv: d.naziv.trim(), kategorija: d.kategorija.trim(), trajanje: Number(d.trajanje), cena: Number(d.cena), opis: d.opis.trim() };
+      if (!nova.naziv || !nova.trajanje) return;
+      p.usluge = u ? p.usluge.map(x => x.id === u.id ? { ...x, ...nova } : x) : [...p.usluge, { id: U.id(), ...nova }];
+      sacuvaj(); zatvoriModal(); render(); toast("Usluga je sačuvana");
+    }));
+  }
+
+  /* ---------- OSOBLJE ---------- */
+  function vOsoblje() {
+    return zaglavlje("Osoblje", "Ko prima mušterije", `<button class="btn" data-nova-osoba>+ Dodaj osobu</button>`) + `
+      <div class="info-traka">${imaOsoblja()
+        ? "Mušterije biraju kod koga zakazuju (ili „bilo ko slobodan“). Svaka osoba ima svoj kalendar."
+        : "Trenutno nema dodatog osoblja — salon radi sa <b>jednim kalendarom</b>. Kad dodaš osobe, mušterije će moći da biraju kod koga zakazuju."}</div>
+      <div class="osoba-kartice">
+        ${(p.osoblje || []).map(o => `
+          <div class="osoba-kartica ${o.aktivan === false ? "neaktivna" : ""}" data-osoba="${o.id}">
+            <div class="avatar">${U.inicijali(o.ime)}</div>
+            <div><div class="ime">${U.esc(o.ime)}</div><div class="muted" style="font-size:.85rem">${U.esc(o.uloga || "")}</div>
+            <div class="muted" style="font-size:.8rem;margin-top:.35rem">${o.aktivan === false ? "Neaktivna — ne prima termine" : o.usluge?.length ? `${o.usluge.length} od ${p.usluge.length} usluga` : "Radi sve usluge"}</div></div>
+          </div>`).join("")}
+      </div>`;
+  }
+  function formaOsobe(o = null) {
+    const v = o || { ime: "", uloga: "", usluge: [], aktivan: true };
+    otvoriModal(`
+      <h2>${o ? "Izmena osobe" : "Nova osoba"}</h2>
+      <form id="forma-osobe">
+        <div class="red-2">
+          <div class="polje"><label>Ime</label><input name="ime" value="${U.esc(v.ime)}" required></div>
+          <div class="polje"><label>Uloga <span class="opc">(opciono)</span></label><input name="uloga" value="${U.esc(v.uloga)}" placeholder="npr. Frizerka"></div>
+        </div>
+        <div class="polje"><label>Usluge koje radi <span class="opc">(ništa označeno = sve usluge)</span></label>
+          <div class="chk-lista">${p.usluge.map(u => `<label><input type="checkbox" name="usluge" value="${u.id}" ${v.usluge?.includes(u.id) ? "checked" : ""}>${U.esc(u.naziv)}</label>`).join("") || `<span class="muted">Nema usluga</span>`}</div>
+        </div>
+        <div class="polje"><label style="display:flex;gap:.5rem;align-items:center;font-weight:500"><input type="checkbox" name="aktivan" ${v.aktivan !== false ? "checked" : ""}> Aktivna (prima termine)</label></div>
+        <div class="modal-dugmad">
+          ${o ? `<button type="button" class="btn opasno" data-obrisi-osobu="${o.id}" style="margin-right:auto">Obriši</button>` : ""}
+          <button type="button" class="btn sekundarno" data-zatvori>Odustani</button><button class="btn" type="submit">Sačuvaj</button>
+        </div>
+      </form>`, el => el.querySelector("form").addEventListener("submit", e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const nova = { ime: fd.get("ime").trim(), uloga: fd.get("uloga").trim(), usluge: fd.getAll("usluge"), aktivan: fd.has("aktivan") };
+      if (!nova.ime) return;
+      p.osoblje = o ? p.osoblje.map(x => x.id === o.id ? { ...x, ...nova } : x) : [...(p.osoblje || []), { id: U.id(), ...nova }];
+      sacuvaj(); zatvoriModal(); render(); toast("Sačuvano");
+    }));
+  }
+
+  /* ---------- PODEŠAVANJA ---------- */
+  function vPodesavanja() {
+    const redosled = [1, 2, 3, 4, 5, 6, 0];
+    return zaglavlje("Podešavanja", "Podaci o salonu, radno vreme i prijava", "") + `
+      <form id="forma-podesavanja">
+        <div class="kartica sekcija">
+          <h2>Podaci o salonu</h2><p>Prikazuju se na vrhu stranice za mušterije.</p>
+          <div class="red-2">
+            <div class="polje"><label>Naziv</label><input name="naziv" value="${U.esc(p.naziv)}" required></div>
+            <div class="polje"><label>Slogan</label><input name="slogan" value="${U.esc(p.slogan)}"></div>
+            <div class="polje"><label>Adresa</label><input name="adresa" value="${U.esc(p.adresa)}"></div>
+            <div class="polje"><label>Telefon</label><input name="telefon" value="${U.esc(p.telefon)}"></div>
+          </div>
+        </div>
+        <div class="kartica sekcija">
+          <h2>Radno vreme</h2><p>Mušterije mogu da zakažu samo u ovim terminima. Ako imaš pauzu (npr. 14:00–15:30), dodaj je klikom na „+ Pauza“ — u pauzi se ne mogu zakazati termini.</p>
+          <div class="dani-rada">${redosled.map(d => {
+            const rv = p.radnoVreme[d];
+            return `<div class="dan-blok" data-dan-blok="${d}">
+              <div class="dan-rada">
+                <label><input type="checkbox" name="radi-${d}" ${rv ? "checked" : ""} data-dan-chk="${d}">${U.DANI[d]}</label>
+                <input type="time" name="od-${d}" value="${rv?.[0] || "09:00"}" ${rv ? "" : "disabled"} step="900" aria-label="${U.DANI[d]} od">
+                <input type="time" name="do-${d}" value="${rv?.[1] || "17:00"}" ${rv ? "" : "disabled"} step="900" aria-label="${U.DANI[d]} do">
+                <button type="button" class="btn tekst malo" data-dodaj-pauzu="${d}" ${rv ? "" : "disabled"}>+ Pauza</button>
+              </div>
+              <div class="pauze" data-pauze="${d}">${((p.pauze || {})[d] || []).map(x => redPauze(d, x, !rv)).join("")}</div>
+            </div>`;
+          }).join("")}</div>
+          <button type="button" class="btn sekundarno malo" data-kopiraj-dan style="margin-top:.9rem">Kopiraj prvi radni dan (sa pauzama) na sve radne dane</button>
+          <div class="red-2" style="margin-top:1.25rem">
+            <div class="polje"><label>Termini na svakih</label><select name="korakMinuta">${[15, 20, 30, 45, 60].map(m => `<option value="${m}" ${Number(p.korakMinuta) === m ? "selected" : ""}>${m} minuta</option>`).join("")}</select></div>
+          </div>
+        </div>
+        ${sekcijaUnapred()}
+        <div class="kartica sekcija">
+          <h2>Prijava vlasnika</h2><p>U prototipu se čuva samo u ovom browseru. Prava verzija će imati sigurnu prijavu.</p>
+          <div class="red-2">
+            <div class="polje"><label>Korisničko ime</label><input name="korisnik" value="${U.esc(p.admin.korisnik)}" autocomplete="off"></div>
+            <div class="polje"><label>Nova lozinka <span class="opc">(prazno = bez promene)</span></label><input name="lozinka" type="password" autocomplete="new-password"></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:1.5rem"><button class="btn" type="submit">Sačuvaj podešavanja</button></div>
+      </form>
+      <div class="kartica sekcija">
+        <h2>Podaci za probu</h2><p>Za isprobavanje prototipa.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn sekundarno" data-demo>Ubaci demo termine</button>
+          <button class="btn sekundarno" data-demo-osoblje>Dodaj demo osoblje (3 osobe)</button>
+          <button class="btn opasno" data-obrisi-sve>Obriši sve termine</button>
+          <button class="btn opasno" data-reset>Vrati početna podešavanja</button>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- PAUZE ---------- */
+  const redPauze = (d, [a, b] = ["14:00", "15:00"], iskljuceno = false) => `<div class="dan-rada pauza-red">
+      <span class="pauza-oznaka">Pauza</span>
+      <input type="time" name="pauza-od-${d}" value="${a}" step="900" ${iskljuceno ? "disabled" : ""} aria-label="Pauza od">
+      <input type="time" name="pauza-do-${d}" value="${b}" step="900" ${iskljuceno ? "disabled" : ""} aria-label="Pauza do">
+      <button type="button" class="btn tekst malo" data-ukloni-pauzu ${iskljuceno ? "disabled" : ""} aria-label="Ukloni pauzu">✕ Ukloni</button>
+    </div>`;
+  const pauzeIzForme = (f, d) => [...f.querySelectorAll(`[name="pauza-od-${d}"]`)].map((el, i) => [el.value, f.querySelectorAll(`[name="pauza-do-${d}"]`)[i].value]);
+  function dodajPauzu(d) {
+    const f = $("#forma-podesavanja"), postojece = pauzeIzForme(f, d);
+    let a = "14:00", b = "15:00";
+    if (postojece.length) { const z = U.toMin(postojece.at(-1)[1] || "14:00"); a = U.fromMin(Math.min(z + 120, 22 * 60)); b = U.fromMin(Math.min(z + 180, 23 * 60)); }
+    $(`[data-pauze="${d}"]`).insertAdjacentHTML("beforeend", redPauze(d, [a, b]));
+    $(`[data-pauze="${d}"]`).lastElementChild.querySelector("input").focus();
+  }
+  function kopirajPrviDan() {
+    const f = $("#forma-podesavanja");
+    const radni = [1, 2, 3, 4, 5, 6, 0].filter(d => f[`radi-${d}`].checked);
+    if (radni.length < 2) return obavesti("Označi bar dva radna dana.");
+    const [prvi, ...ostali] = radni, pz = pauzeIzForme(f, prvi);
+    ostali.forEach(d => {
+      f[`od-${d}`].value = f[`od-${prvi}`].value; f[`do-${d}`].value = f[`do-${prvi}`].value;
+      $(`[data-pauze="${d}"]`).innerHTML = pz.map(x => redPauze(d, x)).join("");
+    });
+    toast(`${U.DANI[prvi]} kopiran na ${ostali.length} ${ostali.length === 1 ? "dan" : "dana"} — klikni „Sačuvaj“`);
+  }
+
+  /* ---------- ZAKAZIVANJE UNAPRED ---------- */
+  const PRESETI = [[14, "dan", "14 dana"], [30, "dan", "30 dana"], [2, "mesec", "2 meseca"], [3, "mesec", "3 meseca"], [6, "mesec", "6 meseci"], [1, "godina", "1 godina"], [2, "godina", "2 godine"]];
+  const NAZIVI_JEDINICA = { dan: "dana", nedelja: "nedelja", mesec: "meseci", godina: "godina" };
+  function pregledUnapred(z) {
+    const kraj = U.ymd(Store.poslednjiDan({ zakazivanjeUnapred: z }));
+    return `Mušterije danas mogu da zakažu do: <b class="vel">${U.datumSaGodinom(kraj)}</b>`;
+  }
+  function sekcijaUnapred() {
+    const z = Store.period(p);
+    return `<div class="kartica sekcija">
+      <h2>Zakazivanje unapred</h2><p>Koliko daleko unapred mušterije mogu da zakažu termin. Kalendar na stranici za mušterije prikazuje samo taj period.</p>
+      <div class="preseti">${PRESETI.map(([b, j, n]) => `<button type="button" class="preset ${z.broj === b && z.jedinica === j ? "aktivan" : ""}" data-preset="${b}|${j}">${n}</button>`).join("")}</div>
+      <div class="red-unapred">
+        <div class="polje"><label for="unapred-broj">Ili upiši sam</label><input id="unapred-broj" name="unapredBroj" type="number" min="1" max="${Store.JEDINICE[z.jedinica]}" value="${z.broj}" inputmode="numeric"></div>
+        <div class="polje"><label for="unapred-jedinica">&nbsp;</label><select id="unapred-jedinica" name="unapredJedinica">${Object.entries(NAZIVI_JEDINICA).map(([j, n]) => `<option value="${j}" ${z.jedinica === j ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+      </div>
+      <div class="unapred-pregled" id="unapred-pregled">${pregledUnapred(z)}</div>
+    </div>`;
+  }
+  function osveziUnapred(f) {
+    const z = Store.period({ zakazivanjeUnapred: { broj: f.unapredBroj.value, jedinica: f.unapredJedinica.value } });
+    f.unapredBroj.max = Store.JEDINICE[z.jedinica];
+    $("#unapred-pregled").innerHTML = pregledUnapred(z) + (Number(f.unapredBroj.value) > Store.JEDINICE[z.jedinica] ? ` <span class="muted">(najviše ${Store.JEDINICE[z.jedinica]} ${NAZIVI_JEDINICA[z.jedinica]})</span>` : "");
+    document.querySelectorAll(".preset").forEach(b => b.classList.toggle("aktivan", b.dataset.preset === `${f.unapredBroj.value}|${f.unapredJedinica.value}`));
+  }
+
+  /* ---------- DEMO PODACI ---------- */
+  function ubaciDemo() {
+    const imena = ["Ana Petrović", "Jelena Jovanović", "Milica Nikolić", "Marija Ilić", "Ivana Đorđević", "Tamara Stojanović", "Sara Marković", "Nina Pavlović", "Katarina Popović", "Teodora Živković", "Jovana Kostić", "Dragana Lukić"];
+    let br = 0;
+    for (let dan = -3; dan < 8; dan++) {
+      const datum = U.ymd(U.dodajDane(new Date(), dan));
+      const rv = p.radnoVreme[U.parse(datum).getDay()];
+      if (!rv) continue;
+      const koliko = 3 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < koliko; i++) {
+        const u = p.usluge[Math.floor(Math.random() * p.usluge.length)];
+        let slobodni;
+        if (dan < 0 || (dan === 0)) {
+          // za prošlost generišemo bez provere "sada"
+          const [od, doo] = rv.map(U.toMin);
+          const zauzeti = Store.termini().filter(t => t.datum === datum && t.status !== "otkazan");
+          slobodni = [];
+          for (let s = od; s + u.trajanje <= doo; s += p.korakMinuta) {
+            if (Store.uPauzi(p, datum, s, s + u.trajanje)) continue;
+            const kandidati = imaOsoblja() ? Store.osobljeZaUslugu(p, u).map(o => o.id) : [null];
+            const k = kandidati.find(oid => !zauzeti.some(t => (oid === null || !t.osobljeId || t.osobljeId === oid) && s < U.toMin(t.vreme) + t.trajanje && U.toMin(t.vreme) < s + u.trajanje));
+            if (k !== undefined) slobodni.push({ vreme: U.fromMin(s), osobljeId: k });
+          }
+        } else slobodni = Store.slobodniTermini(p, datum, u, imaOsoblja() ? "bilo" : null);
+        if (!slobodni.length) continue;
+        const s = slobodni[Math.floor(Math.random() * slobodni.length)];
+        const ime = imena[Math.floor(Math.random() * imena.length)];
+        const prosao = dan < 0 || (dan === 0 && U.toMin(s.vreme) < new Date().getHours() * 60);
+        Store.dodajTermin({
+          uslugaId: u.id, uslugaNaziv: u.naziv, trajanje: Number(u.trajanje), cena: Number(u.cena), osobljeId: s.osobljeId,
+          datum, vreme: s.vreme, ime, telefon: "06" + Math.floor(10000000 + Math.random() * 89999999), email: "", napomena: Math.random() < .2 ? "Prvi put dolazim" : "",
+          izvor: Math.random() < .7 ? "online" : "vlasnik",
+          status: prosao ? (Math.random() < .85 ? "zavrsen" : "nije_dosao") : (Math.random() < .08 ? "otkazan" : "zakazan"),
+          kreirano: new Date(Date.now() - Math.random() * 5 * 86400000).toISOString()
+        });
+        br++;
+      }
+    }
+    toast(`Dodato ${br} demo termina`);
+    render();
+  }
+
+  /* ---------- DOGAĐAJI ---------- */
+  document.addEventListener("click", e => {
+    const el = e.target.closest("[data-pogled],[data-odjava],[data-termin],[data-novi-termin],[data-zatvori],[data-status],[data-obrisi-termin],[data-izmeni-termin],[data-kal],[data-usluga],[data-nova-usluga],[data-obrisi-uslugu],[data-osoba],[data-nova-osoba],[data-obrisi-osobu],[data-demo],[data-demo-osoblje],[data-obrisi-sve],[data-reset],[data-preset],[data-dodaj-pauzu],[data-ukloni-pauzu],[data-kopiraj-dan]");
+    if (!el) {
+      // klik na prazno mesto u kalendaru
+      const kol = e.target.closest(".kal-kolona");
+      if (kol && pogled === "kalendar" && !e.target.closest(".kal-pauza")) {
+        const r = kol.getBoundingClientRect();
+        const dani = Object.values(p.radnoVreme).filter(Boolean);
+        const tt = Store.termini().filter(t => t.datum === kalDatum);
+        const globOd = Math.floor(Math.min(dani.length ? Math.min(...dani.map(d => U.toMin(d[0]))) : 480, ...tt.map(t => U.toMin(t.vreme))) / 60) * 60;
+        const min = globOd + Math.floor((e.clientY - r.top) / PPM / p.korakMinuta) * p.korakMinuta;
+        const oid = kol.dataset.kolona && kol.dataset.kolona !== "__ostalo" ? kol.dataset.kolona : (imaOsoblja() ? "bilo" : null);
+        formaTermina(null, { datum: kalDatum, vreme: U.fromMin(min), osobljeId: oid });
+      }
+      if (e.target.id === "modal") zatvoriModal();
+      return;
+    }
+    const d = el.dataset;
+    if (d.pogled) { pogled = d.pogled; Ses.setItem("zk_pogled", pogled); render(); window.scrollTo(0, 0); }
+    else if ("odjava" in d) { Ses.removeItem(SESIJA); location.reload(); }
+    else if ("zatvori" in d) zatvoriModal();
+    else if (d.status) { Store.izmeniTermin(d.id, { status: d.status }); zatvoriModal(); render(); toast("Status: " + STATUSI[d.status]); }
+    else if (d.obrisiTermin) { pitaj("Obrisati ovaj termin zauvek?").then(ok => { if (!ok) return; Store.obrisiTermin(d.obrisiTermin); zatvoriModal(); render(); toast("Termin je obrisan"); }); }
+    else if (d.izmeniTermin) formaTermina(Store.termini().find(t => t.id === d.izmeniTermin));
+    else if (d.termin) detalji(d.termin);
+    else if ("noviTermin" in d) formaTermina();
+    else if (d.kal) {
+      kalDatum = d.kal === "danas" ? U.ymd(new Date()) : U.ymd(U.dodajDane(U.parse(kalDatum), Number(d.kal)));
+      render();
+    }
+    else if (d.usluga) formaUsluge(p.usluge.find(u => u.id === d.usluga));
+    else if ("novaUsluga" in d) formaUsluge();
+    else if (d.obrisiUslugu) { pitaj("Obrisati uslugu? Postojeći termini ostaju.").then(ok => { if (!ok) return; p.usluge = p.usluge.filter(u => u.id !== d.obrisiUslugu); p.osoblje = (p.osoblje || []).map(o => ({ ...o, usluge: (o.usluge || []).filter(x => x !== d.obrisiUslugu) })); sacuvaj(); zatvoriModal(); render(); }); }
+    else if (d.osoba) formaOsobe(p.osoblje.find(o => o.id === d.osoba));
+    else if ("novaOsoba" in d) formaOsobe();
+    else if (d.obrisiOsobu) { pitaj("Obrisati osobu? Njeni termini ostaju u kalendaru pod „Ostalo“.").then(ok => { if (!ok) return; p.osoblje = p.osoblje.filter(o => o.id !== d.obrisiOsobu); sacuvaj(); zatvoriModal(); render(); }); }
+    else if (d.dodajPauzu) dodajPauzu(d.dodajPauzu);
+    else if ("ukloniPauzu" in d) el.closest(".pauza-red").remove();
+    else if ("kopirajDan" in d) kopirajPrviDan();
+    else if (d.preset) {
+      const f = $("#forma-podesavanja"), [broj, jedinica] = d.preset.split("|");
+      f.unapredBroj.value = broj; f.unapredJedinica.value = jedinica; osveziUnapred(f);
+    }
+    else if ("demo" in d) ubaciDemo();
+    else if ("demoOsoblje" in d) {
+      p.osoblje = [...(p.osoblje || []), ...["Jovana", "Marko", "Tijana"].map((ime, i) => ({ id: U.id() + i, ime, uloga: ["Vlasnica", "Saradnik", "Saradnica"][i], usluge: [], aktivan: true }))];
+      sacuvaj(); render(); toast("Dodato demo osoblje");
+    }
+    else if ("obrisiSve" in d) { pitaj("Obrisati SVE termine? Ovo se ne može vratiti.").then(ok => { if (!ok) return; Store.sacuvajTermine([]); render(); toast("Svi termini obrisani"); }); }
+    else if ("reset" in d) { pitaj("Vratiti usluge, osoblje, radno vreme i lozinku na početne vrednosti iz config.js?").then(ok => { if (!ok) return; Store.resetPodesavanja(); p = Store.podesavanja(); render(); toast("Vraćena početna podešavanja"); }); }
+  });
+
+  document.addEventListener("input", e => {
+    if (e.target.id === "unapred-broj") return osveziUnapred(e.target.form);
+    if (e.target.id === "f-q") { filter.q = e.target.value; $("#tabela-termina").innerHTML = tabelaTermina(); }
+  });
+  document.addEventListener("change", e => {
+    const t = e.target;
+    if (t.id === "f-period") filter.period = t.value;
+    else if (t.id === "f-status") filter.status = t.value;
+    else if (t.id === "f-osoba") filter.osoba = t.value;
+    else if (t.id === "kal-datum" && t.value) { kalDatum = t.value; return render(); }
+    else if (t.id === "unapred-jedinica") return osveziUnapred(t.form);
+    else if (t.dataset.danChk) {
+      const f = t.form;
+      t.closest("[data-dan-blok]").querySelectorAll("input:not([data-dan-chk]), button").forEach(x => x.disabled = !t.checked);
+      return;
+    } else return;
+    $("#tabela-termina").innerHTML = tabelaTermina();
+  });
+  document.addEventListener("submit", e => {
+    if (e.target.id !== "forma-podesavanja") return;
+    e.preventDefault();
+    const f = e.target, fd = new FormData(f);
+    const rv = {};
+    for (let d = 0; d < 7; d++) {
+      const doo = f[`do-${d}`].value;
+      rv[d] = fd.has(`radi-${d}`) ? [f[`od-${d}`].value, doo] : null;
+      if (rv[d] && U.toMin(rv[d][0]) >= U.toMin(rv[d][1])) return obavesti(`${U.DANI[d]}: početak mora biti pre kraja radnog vremena.`);
+    }
+    const pauze = {};
+    for (let d = 0; d < 7; d++) {
+      if (!rv[d]) continue;
+      const lista = pauzeIzForme(f, d).filter(([a, b]) => a && b).sort((x, y) => x[0].localeCompare(y[0]));
+      for (const [i, [a, b]] of lista.entries()) {
+        if (U.toMin(a) >= U.toMin(b)) return obavesti(`${U.DANI[d]}: pauza ${a}–${b} mora da počne pre nego što se završi.`);
+        if (U.toMin(a) <= U.toMin(rv[d][0]) || U.toMin(b) >= U.toMin(rv[d][1])) return obavesti(`${U.DANI[d]}: pauza ${a}–${b} mora biti unutar radnog vremena ${rv[d][0]}–${rv[d][1]}.`);
+        if (i > 0 && U.toMin(a) < U.toMin(lista[i - 1][1])) return obavesti(`${U.DANI[d]}: pauze ${lista[i - 1][0]}–${lista[i - 1][1]} i ${a}–${b} se preklapaju.`);
+      }
+      if (lista.length) pauze[d] = lista;
+    }
+    const unapred = Store.period({ zakazivanjeUnapred: { broj: fd.get("unapredBroj"), jedinica: fd.get("unapredJedinica") } });
+    Object.assign(p, {
+      naziv: fd.get("naziv").trim() || p.naziv, slogan: fd.get("slogan").trim(), adresa: fd.get("adresa").trim(), telefon: fd.get("telefon").trim(),
+      radnoVreme: rv, pauze, korakMinuta: Number(fd.get("korakMinuta")),
+      zakazivanjeUnapred: unapred, danaUnapred: Math.round((Store.poslednjiDan({ zakazivanjeUnapred: unapred }) - U.parse(U.ymd(new Date()))) / 86400000) + 1,
+      admin: { korisnik: fd.get("korisnik").trim() || p.admin.korisnik, lozinka: fd.get("lozinka") || p.admin.lozinka }
+    });
+    sacuvaj(); render(); toast("Podešavanja su sačuvana");
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") zatvoriModal(); });
+
+  // ako mušterija zakaže u drugom tabu — osveži panel
+  window.addEventListener("storage", () => { p = Store.podesavanja(); if (Ses.getItem(SESIJA) === "1" && $("#modal").classList.contains("hidden")) render(); });
+
+  start();
+})();
+
+  } else {
+/* STRANICA ZA MUŠTERIJE */
+(() => {
+  const p = Store.podesavanja();
+  const $ = s => document.querySelector(s);
+  const IK = {
+    lokacija: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7.5 7-13a7 7 0 1 0-14 0c0 5.5 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+    telefon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+    sat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    usluga: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>',
+    osoba: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+    kalendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    kvacica: '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+  };
+
+  const S = { korak: "usluga", usluga: null, osoblje: null, datum: null, slot: null, termin: null, forma: {}, kalOtvoren: false, kalMesec: null };
+  const imaOsoblja = () => (p.osoblje || []).length > 0;
+  const osobljeZa = u => Store.osobljeZaUslugu(p, u);
+  const osoba = id => (p.osoblje || []).find(o => o.id === id);
+
+  function koraci() {
+    const k = [["usluga", "Usluga"]];
+    if (S.usluga && osobljeZa(S.usluga).length > 1) k.push(["osoblje", "Osoba"]);
+    k.push(["vreme", "Termin"], ["podaci", "Vaši podaci"]);
+    return k;
+  }
+  function idi(korak) { S.korak = korak; render(); window.scrollTo({ top: Math.max(0, $(".okvir").offsetTop - 80), behavior: "smooth" }); }
+  function nazad() {
+    const k = koraci().map(x => x[0]);
+    const i = k.indexOf(S.korak);
+    if (i > 0) idi(k[i - 1]);
+  }
+  function napred() {
+    const k = koraci().map(x => x[0]);
+    idi(k[k.indexOf(S.korak) + 1]);
+  }
+
+  /* ---------- zaglavlje ---------- */
+  function zaglavlje() {
+    document.title = `${p.naziv} — Zakazivanje`;
+    $("#naziv").textContent = p.naziv;
+    $("#slogan").textContent = p.slogan || "";
+    const danas = p.radnoVreme[new Date().getDay()];
+    $("#hero-info").innerHTML = [
+      p.adresa && `<span>${IK.lokacija}${U.esc(p.adresa)}</span>`,
+      p.telefon && `<span>${IK.telefon}<a href="tel:${U.esc(p.telefon.replace(/\s/g, ""))}">${U.esc(p.telefon)}</a></span>`,
+      `<span>${IK.sat}${danas ? `Danas ${Store.opisRadnogVremena(p, new Date().getDay())}` : "Danas ne radimo"}</span>`
+    ].filter(Boolean).join("");
+  }
+
+  /* ---------- koraci ---------- */
+  function renderKoraci() {
+    if (S.korak === "gotovo") { $("#koraci").innerHTML = ""; return; }
+    const k = koraci();
+    const i = k.findIndex(x => x[0] === S.korak);
+    $("#koraci").innerHTML = k.map(([id, naziv], j) =>
+      `<div class="korak-oznaka ${j === i ? "aktivan" : j < i ? "gotov" : ""}"><span class="br">${j < i ? "✓" : j + 1}</span>${naziv}</div>`
+    ).join("");
+  }
+
+  function naslov(tekst, saNazad = true) {
+    return `<div class="naslov-koraka"><h2>${tekst}</h2>${saNazad ? `<button class="btn tekst malo" data-nazad>← Nazad</button>` : ""}</div>`;
+  }
+
+  function korakUsluga() {
+    if (!p.usluge.length) return naslov("Izaberite uslugu", false) + `<div class="prazno">Salon još nije dodao usluge.</div>`;
+    const grupe = {};
+    p.usluge.forEach(u => (grupe[u.kategorija || "Usluge"] ||= []).push(u));
+    return naslov("Izaberite uslugu", false) + Object.entries(grupe).map(([kat, lista]) => `
+      <div class="kategorija">${U.esc(kat)}</div>
+      <div class="lista-izbora">${lista.map(u => `
+        <button class="izbor ${S.usluga?.id === u.id ? "izabran" : ""}" data-usluga="${u.id}">
+          <div class="glavno"><div class="ime">${U.esc(u.naziv)}</div>${u.opis ? `<div class="opis">${U.esc(u.opis)}</div>` : ""}</div>
+          <div class="cena">${U.cena(u.cena)}<small>${U.trajanje(u.trajanje)}</small></div>
+        </button>`).join("")}
+      </div>`).join("");
+  }
+
+  function korakOsoblje() {
+    const lista = osobljeZa(S.usluga);
+    return naslov("Kod koga želite da zakažete?") + `<div class="lista-izbora">
+      <button class="izbor ${S.osoblje === "bilo" ? "izabran" : ""}" data-osoba="bilo">
+        <div class="avatar svi">★</div><div class="glavno"><div class="ime">Bilo ko slobodan</div><div class="opis">Najviše slobodnih termina</div></div>
+      </button>
+      ${lista.map(o => `
+        <button class="izbor ${S.osoblje === o.id ? "izabran" : ""}" data-osoba="${o.id}">
+          <div class="avatar">${U.inicijali(o.ime)}</div>
+          <div class="glavno"><div class="ime">${U.esc(o.ime)}</div>${o.uloga ? `<div class="opis">${U.esc(o.uloga)}</div>` : ""}</div>
+        </button>`).join("")}
+    </div>`;
+  }
+
+  const TRAKA = 14; // koliko dana se vidi u traci iznad termina
+  const danasStr = () => U.ymd(new Date());
+  const krajStr = () => U.ymd(Store.poslednjiDan(p));
+  const kes = {};
+  const slobodniZa = datum => (kes[datum] ??= Store.slobodniTermini(p, datum, S.usluga, S.osoblje));
+  const brojDana = (od, doo) => Math.round((U.parse(doo) - U.parse(od)) / 86400000);
+
+  function prviSlobodan() {
+    const kraj = krajStr();
+    for (let d = new Date(); U.ymd(d) <= kraj; d = U.dodajDane(d, 1)) {
+      const datum = U.ymd(d);
+      if (slobodniZa(datum).length) return datum;
+    }
+    return null;
+  }
+
+  function trakaDana() {
+    const danas = danasStr(), kraj = krajStr();
+    // traka počinje danas, a ako je izabran kasniji datum iz kalendara — par dana pre njega
+    let pocetak = danas;
+    if (S.datum && brojDana(danas, S.datum) >= TRAKA - 2) pocetak = U.ymd(U.dodajDane(U.parse(S.datum), -3));
+    const out = [];
+    for (let i = 0; i < TRAKA; i++) {
+      const d = U.dodajDane(U.parse(pocetak), i), datum = U.ymd(d);
+      if (datum > kraj) break;
+      out.push({ d, datum, slobodni: slobodniZa(datum), radi: !!p.radnoVreme[d.getDay()] });
+    }
+    return out;
+  }
+
+  function mesecniKalendar() {
+    const danas = danasStr(), kraj = krajStr();
+    const [g, m] = S.kalMesec.split("-").map(Number);
+    const prvi = new Date(g, m - 1, 1);
+    const brDana = new Date(g, m, 0).getDate();
+    const pomak = (prvi.getDay() + 6) % 7; // nedelja počinje ponedeljkom
+    const imaPre = U.ymd(new Date(g, m - 1, 0)) >= danas;
+    const imaPosle = U.ymd(new Date(g, m, 1)) <= kraj;
+    const naziv = prvi.toLocaleDateString("sr-Latn-RS", { month: "long", year: "numeric" });
+    let celije = "<span class='mdan prazan'></span>".repeat(pomak);
+    for (let dan = 1; dan <= brDana; dan++) {
+      const datum = U.ymd(new Date(g, m - 1, dan));
+      const uOpsegu = datum >= danas && datum <= kraj;
+      const slob = uOpsegu && slobodniZa(datum).length > 0;
+      const radi = !!p.radnoVreme[U.parse(datum).getDay()];
+      const naslov = !uOpsegu ? "" : !radi ? "Ne radimo" : !slob ? "Popunjeno" : `${slobodniZa(datum).length} slobodnih termina`;
+      celije += `<button class="mdan ${slob ? "slob" : ""} ${datum === S.datum ? "izabran" : ""} ${datum === danas ? "danas" : ""}" data-dan="${datum}" ${slob ? "" : "disabled"} title="${naslov}">${dan}</button>`;
+    }
+    return `<div class="mesec">
+      <div class="mesec-zag">
+        <button class="btn sekundarno malo" data-kal-mesec="-1" ${imaPre ? "" : "disabled"} aria-label="Prethodni mesec">‹</button>
+        <strong class="vel">${naziv}</strong>
+        <button class="btn sekundarno malo" data-kal-mesec="1" ${imaPosle ? "" : "disabled"} aria-label="Sledeći mesec">›</button>
+      </div>
+      <div class="mesec-mreza">
+        ${["Pon", "Uto", "Sre", "Čet", "Pet", "Sub", "Ned"].map(x => `<span class="mesec-dn">${x}</span>`).join("")}
+        ${celije}
+      </div>
+      <div class="mesec-legenda"><span class="tackica"></span> ima slobodnih termina · zakazivanje do ${U.datumKratkiG(kraj)}</div>
+    </div>`;
+  }
+
+  // "godinu dana", "3 meseca", "6 meseci", "20 dana"
+  const opsegTekst = () => Store.opisPerioda(p);
+
+  function korakVreme() {
+    Object.keys(kes).forEach(k => delete kes[k]);
+    if (!S.datum || S.datum < danasStr() || S.datum > krajStr() || !slobodniZa(S.datum).length) S.datum = prviSlobodan();
+    if (!S.kalMesec) S.kalMesec = (S.datum || danasStr()).slice(0, 7);
+    const lista = trakaDana();
+    const slobodni = S.datum ? slobodniZa(S.datum) : [];
+    const pre = slobodni.filter(s => U.toMin(s.vreme) < 12 * 60);
+    const posle = slobodni.filter(s => U.toMin(s.vreme) >= 12 * 60);
+    const slotovi = arr => `<div class="slotovi">${arr.map(s => `<button class="slot ${S.slot?.vreme === s.vreme && S.datum === S.slot?.datum ? "izabran" : ""}" data-slot="${s.vreme}">${s.vreme}</button>`).join("")}</div>`;
+    return naslov("Izaberite datum i vreme") + `
+      <div class="dani">${lista.map(x => `
+        <button class="dan ${x.datum === S.datum ? "izabran" : ""}" data-dan="${x.datum}" ${x.slobodni.length ? "" : "disabled"} title="${!x.radi ? "Ne radimo" : !x.slobodni.length ? "Popunjeno" : ""}">
+          <div class="d1">${U.danKratki(x.d)}</div><div class="d2">${x.d.getDate()}</div><div class="d3">${x.d.toLocaleDateString("sr-Latn-RS", { month: "short" })}</div>
+        </button>`).join("")}
+      </div>
+      <button class="kal-otvori ${S.kalOtvoren ? "otvoren" : ""}" data-kal-toggle aria-expanded="${!!S.kalOtvoren}">
+        ${IK.kalendar}<span>${S.kalOtvoren ? "Sakrij kalendar" : "Otvori kalendar — izaberite dan do " + opsegTekst() + " unapred"}</span><span class="strelica">▾</span>
+      </button>
+      ${S.kalOtvoren ? mesecniKalendar() : ""}
+      ${!S.datum ? `<div class="prazno">Trenutno nema slobodnih termina do ${U.datumKratkiG(krajStr())}.</div>` : `
+        <div class="vel" id="izabrani-dan" style="font-weight:600">${U.datumDugi(S.datum)}</div>
+        ${pre.length ? `<div class="deo-dana">Prepodne</div>${slotovi(pre)}` : ""}
+        ${posle.length ? `<div class="deo-dana">Popodne</div>${slotovi(posle)}` : ""}`}`;
+  }
+
+  function korakPodaci() {
+    const f = S.forma;
+    return naslov("Vaši podaci") + `
+      <form id="forma" novalidate>
+        <div class="polje"><label for="ime">Ime i prezime</label><input id="ime" name="ime" autocomplete="name" value="${U.esc(f.ime)}" required></div>
+        <div class="red-2">
+          <div class="polje"><label for="telefon">Telefon</label><input id="telefon" name="telefon" type="tel" autocomplete="tel" placeholder="06x xxx xxxx" value="${U.esc(f.telefon)}" required></div>
+          <div class="polje"><label for="email">Email <span class="opc">(za potvrdu)</span></label><input id="email" name="email" type="email" autocomplete="email" value="${U.esc(f.email)}"></div>
+        </div>
+        <div class="polje"><label for="napomena">Napomena <span class="opc">(opciono)</span></label><textarea id="napomena" name="napomena" rows="3" placeholder="Posebne želje, pitanja...">${U.esc(f.napomena)}</textarea></div>
+        <div class="akcije-dno">
+          <span class="muted" style="font-size:.85rem">Klikom na dugme potvrđujete termin.</span>
+          <button class="btn" type="submit">Zakaži termin</button>
+        </div>
+      </form>`;
+  }
+
+  function korakGotovo() {
+    const t = S.termin;
+    const o = osoba(t.osobljeId);
+    return `<div class="potvrda">
+      <div class="kvacica">${IK.kvacica}</div>
+      <h2>Termin je zakazan!</h2>
+      <p class="muted">Hvala, ${U.esc(t.ime.split(" ")[0])}. Vidimo se ${U.datumDugi(t.datum)} u ${t.vreme}.</p>
+      <div class="detalji">
+        <div><span>Usluga</span><span>${U.esc(t.uslugaNaziv)}</span></div>
+        ${o ? `<div><span>Kod</span><span>${U.esc(o.ime)}</span></div>` : ""}
+        <div><span>Datum</span><span class="vel">${U.datumDugi(t.datum)}</span></div>
+        <div><span>Vreme</span><span>${t.vreme} – ${U.fromMin(U.toMin(t.vreme) + t.trajanje)}</span></div>
+        <div><span>Cena</span><span>${U.cena(t.cena)}</span></div>
+        <div><span>Broj rezervacije</span><span class="kod">${t.kod}</span></div>
+      </div>
+      <p class="muted" style="font-size:.85rem">Ako ne možete da dođete, javite nam se na ${U.esc(p.telefon)}.</p>
+      <div class="dugmad">
+        ${window.self === window.top ? `<button class="btn sekundarno" data-ics>${IK.kalendar} Dodaj u kalendar</button>` : ""}
+        <button class="btn" data-ponovo>Zakaži još jedan termin</button>
+      </div>
+    </div>`;
+  }
+
+  /* ---------- rezime ---------- */
+  function renderRezime() {
+    const el = $("#rezime");
+    el.classList.toggle("hidden", S.korak === "gotovo");
+    el.classList.toggle("zatvoren", !S.usluga);
+    if (!S.usluga) { el.innerHTML = `<h3>Vaš termin</h3><p class="rezime-prazno">Izaberite uslugu da biste počeli.</p>`; return; }
+    const o = S.slot?.osobljeId ? osoba(S.slot.osobljeId) : (S.osoblje && S.osoblje !== "bilo" ? osoba(S.osoblje) : null);
+    el.innerHTML = `<h3>Vaš termin</h3>
+      <div class="rezime-red"><span class="ikona">${IK.usluga}</span><div><div class="vr">${U.esc(S.usluga.naziv)}</div><div class="lb">${U.trajanje(S.usluga.trajanje)}</div></div></div>
+      ${imaOsoblja() ? `<div class="rezime-red"><span class="ikona">${IK.osoba}</span><div><div class="vr">${o ? U.esc(o.ime) : "Bilo ko slobodan"}</div><div class="lb">Osoba</div></div></div>` : ""}
+      ${S.slot ? `<div class="rezime-red"><span class="ikona">${IK.kalendar}</span><div><div class="vr vel">${U.datumDugi(S.slot.datum)}</div><div class="lb">${S.slot.vreme} – ${U.fromMin(U.toMin(S.slot.vreme) + Number(S.usluga.trajanje))}</div></div></div>` : ""}
+      <div class="rezime-ukupno"><span>Ukupno</span><span>${U.cena(S.usluga.cena)}</span></div>`;
+  }
+
+  function render() {
+    renderKoraci();
+    const html = { usluga: korakUsluga, osoblje: korakOsoblje, vreme: korakVreme, podaci: korakPodaci, gotovo: korakGotovo }[S.korak]();
+    $("#korak").innerHTML = html;
+    renderRezime();
+  }
+
+  /* ---------- događaji ---------- */
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.hasAttribute("data-nazad")) return nazad();
+
+    if (b.dataset.usluga) {
+      S.usluga = p.usluge.find(u => u.id === b.dataset.usluga);
+      S.slot = null;
+      const lista = osobljeZa(S.usluga);
+      if (!imaOsoblja()) S.osoblje = null;
+      else if (lista.length === 1) S.osoblje = lista[0].id;
+      else if (!lista.find(o => o.id === S.osoblje)) S.osoblje = "bilo";
+      if (imaOsoblja() && !lista.length) { obavesti("Za ovu uslugu trenutno nema slobodnog osoblja."); return; }
+      return napred();
+    }
+    if (b.dataset.osoba) { S.osoblje = b.dataset.osoba; S.slot = null; return napred(); }
+    if (b.dataset.dan) {
+      const izKalendara = !!b.closest(".mesec");
+      S.datum = b.dataset.dan; S.kalMesec = S.datum.slice(0, 7);
+      if (izKalendara) S.kalOtvoren = false;
+      render();
+      if (izKalendara) document.getElementById("izabrani-dan")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (b.hasAttribute("data-kal-toggle")) { S.kalOtvoren = !S.kalOtvoren; if (S.kalOtvoren) S.kalMesec = (S.datum || U.ymd(new Date())).slice(0, 7); render(); return; }
+    if (b.dataset.kalMesec) {
+      const [g, m] = S.kalMesec.split("-").map(Number);
+      S.kalMesec = U.ymd(new Date(g, m - 1 + Number(b.dataset.kalMesec), 1)).slice(0, 7);
+      render(); return;
+    }
+    if (b.dataset.slot) {
+      const s = Store.slobodniTermini(p, S.datum, S.usluga, S.osoblje).find(x => x.vreme === b.dataset.slot);
+      S.slot = { ...s, datum: S.datum };
+      return napred();
+    }
+    if (b.hasAttribute("data-ponovo")) {
+      Object.assign(S, { korak: "usluga", usluga: null, osoblje: null, datum: null, slot: null, termin: null });
+      return render();
+    }
+    if (b.hasAttribute("data-ics")) return preuzmiIcs(S.termin);
+  });
+
+  document.addEventListener("input", e => { if (e.target.form?.id === "forma") S.forma[e.target.name] = e.target.value; });
+
+  document.addEventListener("submit", e => {
+    if (e.target.id !== "forma") return;
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    Object.keys(f).forEach(k => f[k] = f[k].trim());
+    document.querySelectorAll(".greska").forEach(x => x.remove());
+    const greske = {};
+    if (f.ime.length < 2) greske.ime = "Unesite ime i prezime.";
+    if (f.telefon.replace(/\D/g, "").length < 8) greske.telefon = "Unesite ispravan broj telefona.";
+    if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) greske.email = "Email nije ispravan.";
+    if (Object.keys(greske).length) {
+      Object.entries(greske).forEach(([k, v]) => $(`#${k}`).insertAdjacentHTML("afterend", `<span class="greska">${v}</span>`));
+      $(`#${Object.keys(greske)[0]}`).focus();
+      return;
+    }
+    // ponovna provera da termin u međuvremenu nije zauzet
+    const jos = Store.slobodniTermini(p, S.slot.datum, S.usluga, S.slot.osobljeId ?? S.osoblje).find(x => x.vreme === S.slot.vreme);
+    if (!jos) { obavesti("Nažalost, ovaj termin je upravo zauzet. Izaberite drugo vreme."); S.slot = null; return idi("vreme"); }
+
+    S.termin = Store.dodajTermin({
+      uslugaId: S.usluga.id, uslugaNaziv: S.usluga.naziv, trajanje: Number(S.usluga.trajanje), cena: Number(S.usluga.cena),
+      osobljeId: jos.osobljeId, datum: S.slot.datum, vreme: S.slot.vreme,
+      ime: f.ime, telefon: f.telefon, email: f.email, napomena: f.napomena, izvor: "online"
+    });
+    S.forma = {};
+    idi("gotovo");
+  });
+
+  function preuzmiIcs(t) {
+    const fmt = (datum, min) => datum.replace(/-/g, "") + "T" + U.fromMin(min).replace(":", "") + "00";
+    const start = U.toMin(t.vreme);
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Zakazivanje//SR", "BEGIN:VEVENT",
+      `UID:${t.id}@zakazivanje`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z`,
+      `DTSTART:${fmt(t.datum, start)}`, `DTEND:${fmt(t.datum, start + t.trajanje)}`,
+      `SUMMARY:${t.uslugaNaziv} — ${p.naziv}`, `LOCATION:${p.adresa || ""}`,
+      `DESCRIPTION:Broj rezervacije: ${t.kod}`, "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    a.download = "termin.ics";
+    a.click();
+  }
+
+  zaglavlje();
+  render();
+})();
+
+  }
+}
+</script>
+</body>
+</html>
